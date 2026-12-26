@@ -1,0 +1,22 @@
+name: iOS build
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'tracking/**', 'viewer/*.mp4', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Swift and C++ for iOS Simulator
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/GolfTraining.xcodeproj -scheme GolfTraining \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
