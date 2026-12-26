@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Golf Lab · 擊球追蹤沙盒</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+        <path d="M4 32Q12 5 37 6C20 10 13 23 11 32Z" fill="currentColor"/>
+        <path d="M28 13v18m0-17 10 4-10 4.5" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+        <ellipse cx="28" cy="32" rx="11" ry="3.4" stroke="currentColor" stroke-width="1.6" fill="none"/>
+      </svg>
+      Golf Lab
+    </div>
+    <h1>擊球追蹤沙盒</h1>
+    <button id="help" class="plain" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-.9.4-1 1-1 1.7M12 16h.01"/></svg>
+      使用說明
+    </button>
+  </header>
+  <p id="notice" role="alert" hidden></p>
+  <main hidden>
+    <aside class="sidebar">
+      <section>
+        <h2>測試場景 <small id="total"></small></h2>
+        <nav id="scenes" aria-label="測試場景"></nav>
+      </section>
+      <section class="layers">
+        <h2>回放圖層</h2>
+        <label><i class="line"></i>追蹤軌跡<input type="checkbox" role="switch" id="showPath" checked></label>
+        <label><i class="dot"></i>真值球心<input type="checkbox" role="switch" id="showTruth"></label>
+        <label><i class="cross"></i>漏追與偏離<input type="checkbox" role="switch" id="showErrors" checked></label>
+      </section>
+    </aside>
+
+    <section class="player">
+      <div class="stage">
+        <div class="picture">
+          <video muted playsinline preload="auto" aria-label="沙盒模擬擊球影片"></video>
+          <svg id="overlay" aria-hidden="true">
+            <path id="path" fill="none" stroke="#ff453d" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle id="ball" r="18" fill="none" stroke="#ff453d" stroke-width="6"/>
+            <g id="reference" fill="#54ffa9" stroke="#103423" stroke-width="2"></g>
+            <path id="mistakes" fill="none" stroke="#ffb948" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="stamp"><span id="sceneName"></span><small id="format"></small></div>
+        <div id="loading" role="status">載入影片中…</div>
+        <div id="frame"></div>
+        <div id="observation"></div>
+        <p id="videoError" role="alert" hidden>無法載入這段影片。請確認 MP4 與資料檔放在同一資料夾，並使用支援此格式的瀏覽器。</p>
+      </div>
+      <div class="controls">
+        <div class="timeline">
+          <span id="impactMark" hidden></span>
+          <input id="scrub" aria-label="逐格時間軸" type="range" min="0" step="1" value="0">
+        </div>
+        <div class="transport">
+          <span class="clock"><span id="time"></span> / <span id="duration"></span> s</span>
+          <div class="actions">
+            <button id="back" aria-label="上一格" title="上一格（←）"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg></button>
+            <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path id="playIcon" d="M6 3 20 12 6 21Z"/></svg></button>
+            <button id="forward" aria-label="下一格" title="下一格（→）"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+          </div>
+          <select id="speed" aria-label="播放速度">
+            <option value="0.125">0.125×</option>
+            <option value="0.25" selected>0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1">1×</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <aside class="report">
+      <section>
+        <h2>單桿評分 <span id="result"></span></h2>
+        <h3 id="metric"></h3>
+        <strong id="value"></strong>
+        <p id="threshold"></p>
+        <div id="distribution">
+          <div id="strip" aria-label="各影格評分，點按可定位"></div>
+          <div class="legend">
+            <span>命中 <b id="hits"></b></span>
+            <span>漏追 <b id="misses"></b></span>
+            <span>偏離 <b id="errors"></b></span>
+          </div>
+        </div>
+        <dl>
+          <div><dt>擊球時間差</dt><dd id="delta"></dd></div>
+          <div><dt>球心誤差 P95</dt><dd id="p95"></dd></div>
+        </dl>
+        <button id="locate"></button>
+      </section>
+      <section class="reference">
+        <h2>彈道數據</h2>
+        <table>
+          <thead><tr><th>項目</th><th>實驗估算</th><th>沙盒真值</th></tr></thead>
+          <tbody>
+            <tr><th>初速</th><td id="speedEstimate"></td><td id="speedTruth"></td></tr>
+            <tr><th>發射角</th><td id="angleEstimate"></td><td id="angleTruth"></td></tr>
+            <tr><th>飛行距離</th><td id="carryEstimate"></td><td id="carryTruth"></td></tr>
+          </tbody>
+        </table>
+        <p id="modelNote"></p>
+      </section>
+    </aside>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog"><button aria-label="關閉">×</button></form>
+    <h2 id="guide">回放與評分方式</h2>
+    <h3>逐格檢查</h3>
+    <p>切換場景會先預覽一格。首次播放從頭開始，預設四分之一倍速。按空白鍵播放或暫停，按 ← 或 → 逐格移動。時間軸的刻線代表真實擊球時刻。</p>
+    <p>紅線連接追蹤器逐格輸出的球心，斷線表示該段沒有輸出。開啟真值可見模擬球心的綠點。橘色叉號會標在漏追或偏離時的真實位置。</p>
+    <h3>如何判定通過</h3>
+    <p>每桿須只觸發一次，時刻誤差須在 ±100 毫秒內。擊球後前 0.5 秒內，可見影格中球心誤差在 5 px 以內的比例須達 90%。空揮須無觸發且無球心輸出。</p>
+    <p>點按色條可跳到對應影格。灰色代表無法辨識的影格，不列入分母。漏追指沒有輸出，偏離指誤差超過 5 px。P95 是有輸出時，球心誤差的第 95 百分位。</p>
+    <p>此處回放預先完成的分析結果。沙盒評分僅適用於這批模擬影片，實機準確度仍需另外驗證。</p>
+  </dialog>
+</body>
+</html>

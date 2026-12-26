@@ -1,0 +1,55 @@
+# 球道筆記 · iPhone 研究版
+
+支援 iOS 17 以上、直式 iPhone 影片。紅線連接連續觀測到的球心，遇到失追會中斷。這版沒有經過實機量測驗證，介面不顯示球速、發射角或飛行碼數。
+
+## 建置與啟動
+
+保留整個儲存庫。Xcode 專案直接引用上層的 `tracking/tracker.cpp`、`tracking/tracker.h` 與 `viewer/` 內五段影片，其他一段在 `ios/Resources/Practice.mp4`。不需要產生專案或安裝套件。
+
+1. 使用 Xcode 16 或更新版開啟 `ios/GolfTraining.xcodeproj`，選擇 **GolfTraining** 與一台 iPhone 模擬器，再按 ⌘R。
+2. 首頁點選「夜間直球」旁的箭頭，可切換直球、左偏、右偏、短暫遮擋、白色干擾物與空揮。按「播放並追蹤」會透過 AVAssetReader 逐格讀取影片並實際呼叫追蹤核心。球路資料與答案不會打包進 App。
+3. 預設以四分之一倍速播放。點影片暫停，滑動時間軸或按左右逐格鍵，切換紅線並試用「回到擊球」。左上角標示有觀測到球的影格數。空揮若正確排除可直接回放，且不建立擊球紀錄。
+4. 實機測試時，在 **Signing & Capabilities** 選擇開發團隊，必要時更換 Bundle ID，選擇已配對且啟用開發者模式的 iPhone。高速相機與硬體編碼需在實機測試。
+
+在儲存庫根目錄執行未簽名建置檢查。
+
+```bash
+xcodebuild -project ios/GolfTraining.xcodeproj -scheme GolfTraining \
+  -configuration Debug -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
+```
+
+## 實機取景
+
+- 選球桿後按「開始拍攝」，允許相機權限。將手機直立固定在白球正後方，避開揮桿路徑。讓白球對準畫面下方圓圈，目標線朝向球道。圓圈是取景指引，追蹤器會自行尋找靜止球。
+- 確認白球清楚可見，先靜置約一秒再揮桿。App 優先採用 1080p、120 fps，依裝置支援狀況改採 60 或 30 fps。螢幕顯示設定幀率，實際影格時間戳會逐格保存。
+- 在相機回呼中分析全範圍 8-bit 亮度。VideoToolbox 以 H.264 保留最近約 0.6 秒及前一個關鍵影格，偵測到球後再保留約 1 秒。停止拍攝、切換至背景或相機中斷會清除尚未完成的緩衝區。請等候「等待擊球」再次出現後再打下一桿。
+- 若編碼負荷過高可改用 60 fps。過熱時 App 會停止拍攝並提示降溫。低幀率、逆光、手持晃動、低對比或球被遮住，均可能造成漏追或誤觸發。
+- 從「相簿」或「檔案」匯入原速直式單桿影片，長度上限 60 秒。建議使用 1080p SDR，保留靜止球畫面。鏡頭特殊裁切、HDR、變速與非直角旋轉的素材尚未驗證。
+
+## 資料處理
+
+練習紀錄保存在 App 的 Application Support/Practice，每桿一個 UUID 目錄，包含原始影片和 `shot.json`。程式會排除此目錄的裝置備份，不會主動上傳。分享鍵只匯出原始影片，不含軌跡。相機模式不錄音，匯入影片原本的音訊與附帶資訊會保留。回放頁刪除會移除 App 內副本及紀錄，不會改動使用者原始檔案。
+
+## 驗證項目
+
+在專案根目錄使用 Swift 工具鏈可獨立執行跨平台測試。
+
+```bash
+mkdir -p .build
+swiftc ios/GolfTraining/Timeline.swift ios/Tests/main.swift -o .build/check-timeline
+.build/check-timeline
+swiftc -frontend -parse ios/GolfTraining/*.swift
+swiftc -typecheck -import-objc-header ios/GolfTraining/Bridge.h \
+  ios/GolfTraining/Timeline.swift ios/GolfTraining/Tracker.swift
+```
+
+`Tests/main.swift` 使用時間戳與關鍵影格標記測試連續兩次擊球的錄影切點、重複時間戳拒絕、掉格後的逐格定位、JSON 還原與含記憶體填充的 90 度旋轉。共用 Swift／C++ 追蹤結果由上層 `make parity` 比對。這些測試不涵蓋 iOS 系統解碼器、相機、硬體編碼器或 SwiftUI 互動。
+
+實機驗收仍需逐項記錄機型、OS、設定及結果。
+
+- [ ] 六段沙盒影片與桌面結果比對，確認直式、影片旋轉、擊球時刻及球心對齊。
+- [ ] 分別匯入相簿及檔案，測試取消、無擊球、損壞、超時與權限拒絕。
+- [ ] 連續錄影後回看每一桿，檢查第二段起始影格可解碼、前後錄影長度、聲音、球桿、重開後紀錄、篩選、刪除及分享。
+- [ ] 量測 30 分鐘練習中的記憶體、掉格、溫度、處理時間與耗電。檢查空間不足、背景中斷、過熱提示及恢復。
+- [ ] 依 `plan.md` 蒐集獨立真實影片與參考量測，分別報告成功率、漏報與誤報。TestFlight 發布需要開發者帳號與簽署設定。

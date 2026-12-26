@@ -1,0 +1,265 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B00000000000000000000001 /* Fairway.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000001; };
+		B00000000000000000000002 /* Camera.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000002; };
+		B00000000000000000000003 /* CameraView.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000003; };
+		B00000000000000000000004 /* Library.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000004; };
+		B00000000000000000000005 /* Replay.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000005; };
+		B00000000000000000000006 /* Timeline.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000006; };
+		B00000000000000000000007 /* Tracker.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000007; };
+		B00000000000000000000008 /* tracker.cpp */ = {isa = PBXBuildFile; fileRef = A00000000000000000000008; };
+		B00000000000000000000009 /* Practice.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000009; };
+		B0000000000000000000000A /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000A; };
+		B0000000000000000000000B /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000B; };
+		B00000000000000000000010 /* left.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000010; };
+		B00000000000000000000011 /* right.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011; };
+		B00000000000000000000012 /* occlusion.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012; };
+		B00000000000000000000013 /* clutter.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013; };
+		B00000000000000000000014 /* empty.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000014; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fairway.swift; sourceTree = "<group>"; };
+		A00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Camera.swift; sourceTree = "<group>"; };
+		A00000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraView.swift; sourceTree = "<group>"; };
+		A00000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		A00000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Replay.swift; sourceTree = "<group>"; };
+		A00000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Timeline.swift; sourceTree = "<group>"; };
+		A00000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tracker.swift; sourceTree = "<group>"; };
+		A00000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = tracker.cpp; sourceTree = "<group>"; };
+		A00000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = file; path = Practice.mp4; sourceTree = "<group>"; };
+		A0000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A0000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A0000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Bridge.h; sourceTree = "<group>"; };
+		A0000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = tracker.h; sourceTree = "<group>"; };
+		A0000000000000000000000E = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A0000000000000000000000F = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GolfTraining.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000010 = {isa = PBXFileReference; lastKnownFileType = file; path = left.mp4; sourceTree = "<group>"; };
+		A00000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = file; path = right.mp4; sourceTree = "<group>"; };
+		A00000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = file; path = occlusion.mp4; sourceTree = "<group>"; };
+		A00000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = file; path = clutter.mp4; sourceTree = "<group>"; };
+		A00000000000000000000014 = {isa = PBXFileReference; lastKnownFileType = file; path = empty.mp4; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		C00000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				C00000000000000000000002 /* GolfTraining */,
+				C00000000000000000000003 /* tracking */,
+				C00000000000000000000004 /* Resources */,
+				C00000000000000000000006 /* Sandbox films */,
+				C00000000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C00000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000001,
+				A00000000000000000000002,
+				A00000000000000000000003,
+				A00000000000000000000004,
+				A00000000000000000000005,
+				A00000000000000000000006,
+				A00000000000000000000007,
+				A0000000000000000000000C,
+				A0000000000000000000000E,
+			);
+			path = GolfTraining;
+			sourceTree = "<group>";
+		};
+		C00000000000000000000003 = {
+			isa = PBXGroup;
+			children = (A00000000000000000000008, A0000000000000000000000D, );
+			path = ../tracking;
+			sourceTree = "<group>";
+		};
+		C00000000000000000000004 = {
+			isa = PBXGroup;
+			children = (A00000000000000000000009, A0000000000000000000000A, A0000000000000000000000B, );
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		C00000000000000000000005 = {
+			isa = PBXGroup;
+			children = (A0000000000000000000000F, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C00000000000000000000006 = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000010,
+				A00000000000000000000011,
+				A00000000000000000000012,
+				A00000000000000000000013,
+				A00000000000000000000014,
+			);
+			path = ../viewer;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+		D00000000000000000000001 = {
+			isa = PBXProject;
+			attributes = { LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; };
+			buildConfigurationList = F00000000000000000000001;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hant";
+			hasScannedForEncodings = 0;
+			knownRegions = ("zh-Hant", Base, );
+			mainGroup = C00000000000000000000001;
+			productRefGroup = C00000000000000000000005;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (D00000000000000000000002, );
+		};
+		D00000000000000000000002 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F00000000000000000000002;
+			buildPhases = (
+				D00000000000000000000003,
+				D00000000000000000000004,
+				D00000000000000000000005,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = GolfTraining;
+			productName = GolfTraining;
+			productReference = A0000000000000000000000F;
+			productType = "com.apple.product-type.application";
+		};
+		D00000000000000000000003 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000001,
+				B00000000000000000000002,
+				B00000000000000000000003,
+				B00000000000000000000004,
+				B00000000000000000000005,
+				B00000000000000000000006,
+				B00000000000000000000007,
+				B00000000000000000000008,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D00000000000000000000004 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D00000000000000000000005 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000009,
+				B0000000000000000000000A,
+				B0000000000000000000000B,
+				B00000000000000000000010,
+				B00000000000000000000011,
+				B00000000000000000000012,
+				B00000000000000000000013,
+				B00000000000000000000014,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+/* Begin XCBuildConfiguration section */
+		E00000000000000000000001 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 2;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E00000000000000000000002 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				GCC_OPTIMIZATION_LEVEL = 3;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E00000000000000000000003 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GolfTraining/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = "$(inherited) -lc++";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jaylooloomi.GolfTraining;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = GolfTraining/Bridge.h;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E00000000000000000000004 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GolfTraining/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = "$(inherited) -lc++";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jaylooloomi.GolfTraining;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = GolfTraining/Bridge.h;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+		F00000000000000000000001 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E00000000000000000000001, E00000000000000000000002, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F00000000000000000000002 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E00000000000000000000003, E00000000000000000000004, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = D00000000000000000000001;
+}

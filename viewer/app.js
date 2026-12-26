@@ -1,0 +1,322 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const video = document.querySelector('video');
+const scenes = {
+  straight: ['直球', 'M24 32Q19 14 24 5'],
+  left: ['左偏球', 'M24 32Q29 11 9 6'],
+  right: ['右偏球', 'M24 32Q19 11 39 6'],
+  occlusion: ['短暫遮擋', 'M24 32Q21 26 21 23M22 13Q23 7 26 5', '<path d="M8 18h32" stroke-width="5" opacity=".5"/>'],
+  clutter: ['白色干擾物', 'M24 32Q18 14 26 5', '<path d="M11 16h.1M35 22h.1M32 12h.1" stroke-width="4"/>'],
+  empty: ['空揮', 'M7 15Q24 39 41 15']
+};
+const finite = Number.isFinite;
+const format = (n, unit, digits = 1) => finite(n) ? n.toFixed(digits) + unit : '—';
+const hasPoint = frame => finite(frame.x) && finite(frame.y);
+let data, frames, current, preview, animation, activeMark;
+let source, pending;
+const videoSync = typeof video.requestVideoFrameCallback === 'function';
+
+function makeMenu(cases) {
+  $('total').textContent = cases.length + ' 段影片';
+  for (const item of cases) {
+    const [name, path, extras = ''] = scenes[item.scene];
+    const ok = item.score.passed;
+    const button = document.createElement('button');
+    button.className = 'scene';
+    button.setAttribute('aria-label', name + (ok ? '，通過' : '，未通過'));
+    button.innerHTML = `<svg class="icon" viewBox="0 0 48 38" aria-hidden="true">
+      <path d="M6 32 18 8h12l12 24Z" opacity=".23" stroke-width="1"/>
+      <path d="${path}"/>${extras}
+      <circle cx="24" cy="32" r="2" fill="currentColor"/>
+    </svg>${name}
+    <svg class="state ${ok ? '' : 'fail'}" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="8" opacity=".32"/>
+      <path d="${ok ? 'M6 10l3 3 5-6' : 'M10 6v4m0 3v.1'}"/>
+    </svg>`;
+    button.onclick = () => select(item, button);
+    $('scenes').append(button);
+  }
+  $('scenes').firstElementChild.click();
+}
+
+// Build separate layers. The player's red line reads only the sealed prediction.
+function prepareFrames(item) {
+  const { truth, prediction, width } = item;
+  let track = '', crosses = '', drawing = false;
+  $('reference').replaceChildren();
+  return truth.frames.map((ref, index) => {
+    const pred = prediction.frames[index];
+    const inWindow = finite(truth.impact) && ref.t >= truth.impact && ref.t <= truth.impact + 0.5;
+    const visible = inWindow && ref.visible;
+    const distance = visible && hasPoint(pred)
+      ? Math.hypot(pred.x - ref.x, pred.y - ref.y) * 1080 / width : null;
+    const state = !visible ? '' : !finite(distance) ? 'miss' : distance > 5 ? 'error' : 'hit';
+    if (!track && hasPoint(pred) && prediction.origin) {
+      track = 'M' + prediction.origin.join(' ');
+      drawing = true;
+    }
+    if (hasPoint(pred)) track += (drawing ? 'L' : 'M') + pred.x + ' ' + pred.y;
+    drawing = hasPoint(pred);
+    let dot = null;
+    if (ref.visible && hasPoint(ref)) {
+      dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', ref.x);
+      dot.setAttribute('cy', ref.y);
+      dot.setAttribute('r', 7);
+      $('reference').append(dot);
+    }
+    if (state === 'miss' || state === 'error') {
+      crosses += `M${ref.x - 10} ${ref.y - 10}l20 20m-20 0l20 -20`;
+    }
+    return { index, t: ref.t, pred, inWindow, state, distance, track, crosses, dot };
+  });
+}
+
+function select(item, button) {
+  video.pause();
+  cancelSync();
+  for (const node of $('scenes').children) node.setAttribute('aria-pressed', node === button);
+  data = item;
+  frames = prepareFrames(item);
+  const { scene, fps, width, height, truth } = item;
+  $('sceneName').textContent = scenes[scene][0] + (truth.night ? ' · 夜間' : ' · 日間');
+  $('format').textContent = width + '×' + height + ' · ' + fps + ' FPS';
+  $('overlay').setAttribute('viewBox', `0 0 ${width} ${height}`);
+  $('scrub').max = frames.length - 1;
+  $('duration').textContent = (frames.at(-1).t + 1 / fps).toFixed(3);
+  $('impactMark').hidden = !finite(truth.impact);
+  if (finite(truth.impact)) {
+    const ratio = nearest(truth.impact) / (frames.length - 1);
+    $('impactMark').style.left = `calc(${ratio * 100}% + ${6 - 14 * ratio}px)`;
+  }
+  $('videoError').hidden = true;
+  $('loading').hidden = false;
+  report();
+  preview = true;
+  const index = finite(truth.impact) ? nearest(truth.impact + .28) : Math.floor(frames.length / 2);
+  draw(index);
+  loadMovie(item.video);
+  setButton();
+}
+
+async function loadMovie(filename) {
+  pending?.abort();
+  pending = new AbortController();
+  const { signal } = pending;
+  if (source) URL.revokeObjectURL(source);
+  source = null;
+  video.removeAttribute('src');
+  video.load();
+  // A local file supports seeking directly. On a basic HTTP server without
+  // byte-range support a short in-memory blob lets us seek frame by frame.
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    try {
+      const response = await fetch(filename, { signal });
+      if (!response.ok) throw new Error(response.statusText);
+      const blob = await response.blob();
+      if (signal.aborted) return;
+      source = URL.createObjectURL(blob);
+    } catch (error) {
+      if (signal.aborted) return;
+      showVideoError();
+      return;
+    }
+  }
+  video.src = source || filename;
+  video.playbackRate = Number($('speed').value);
+  video.onloadedmetadata = () => {
+    if (video.paused) setPosition(current);
+  };
+}
+
+function report() {
+  const { truth, prediction, score } = data;
+  const empty = !finite(truth.impact);
+  const triggers = prediction.hits ?? (finite(prediction.impact) ? [prediction.impact] : []);
+  const delta = empty || !triggers.length ? null :
+    Math.min(...triggers.map(t => Math.abs(t - truth.impact))) * 1000;
+  const output = frames.find(f => hasPoint(f.pred));
+  $('result').textContent = score.passed ? '通過' : '未通過';
+  $('result').classList.toggle('fail', !score.passed);
+  $('metric').textContent = empty ? '空揮測試' : '可見影格命中率';
+  if (empty) {
+    $('value').textContent = score.passed ? '無誤報' : '誤報';
+    $('threshold').textContent = '觸發 ' + triggers.length + ' 次，輸出 ' +
+      frames.filter(f => hasPoint(f.pred)).length + ' 個球心';
+  } else {
+    $('value').textContent = finite(score.coverage) ? (100 * score.coverage).toFixed(1) : '—';
+    if (finite(score.coverage)) $('value').insertAdjacentHTML('beforeend', '<span class="unit">%</span>');
+    $('threshold').textContent = '擊球後 0.5 秒內 · 目標 ≥ 90%';
+  }
+  $('distribution').hidden = empty;
+  const count = state => frames.filter(f => f.state === state).length;
+  $('hits').textContent = count('hit');
+  $('misses').textContent = count('miss');
+  $('errors').textContent = count('error');
+  $('delta').textContent = empty ? '—' : finite(delta) ? format(delta, ' ms') : '漏偵測';
+  $('p95').textContent = format(score.p95, ' px', 2);
+  for (const [key, unit] of [['speed', ' m/s'], ['angle', '°'], ['carry', ' 碼']]) {
+    $(key+'Estimate').textContent = format(data.estimate?.[key], unit);
+    $(key+'Truth').textContent = format(truth[key], unit);
+  }
+  $('modelNote').textContent = empty ? '空揮沒有擊球，不計算彈道數據。' :
+    data.estimate ? '使用已校正的相機參數估算。這組沙盒結果尚未經實機驗證。' : '資料不足，未提供實驗估算。';
+  $('strip').replaceChildren();
+  const names = { hit: '命中', miss: '漏追', error: '偏離', '': '不可辨識' };
+  for (const frame of frames.filter(f => f.inWindow)) {
+    const mark = document.createElement('button');
+    mark.className = frame.state;
+    mark.title = '第 ' + (frame.index + 1) + ' 格 · ' + names[frame.state];
+    mark.setAttribute('aria-label', mark.title);
+    mark.onclick = () => seek(frame.index);
+    frame.mark = mark;
+    $('strip').append(mark);
+  }
+
+  const first = frames.find(f => f.state === 'miss' || f.state === 'error');
+  let target = 0, reason = '';
+  if (empty) {
+    if (!score.passed) {
+      reason = '首次誤報';
+      target = Math.min(output?.index ?? Infinity, ...triggers.map(nearest));
+    }
+  } else if (!finite(delta) || delta > 100 || triggers.length > 1) {
+    reason = !triggers.length ? '漏偵測' : triggers.length > 1 ? '重複觸發' : '觸發超時';
+    target = nearest(triggers.length > 1 ? triggers[1] : truth.impact);
+  } else if (first) {
+    reason = first.state === 'miss' ? '首次漏追' : '首次偏離';
+    target = first.index;
+  } else target = nearest(truth.impact);
+  $('locate').classList.toggle('problem', !!reason);
+  $('locate').textContent = reason ? `定位${reason} · 第 ${target + 1} 格` :
+    empty ? '從頭回放' : '定位擊球時刻';
+  $('locate').onclick = () => {
+    if (reason) {
+      $('showErrors').checked = true;
+      $('showTruth').checked = true;
+    }
+    seek(target);
+    if (empty && !reason) toggle();
+    if (window.innerWidth <= 730) video.scrollIntoView({ block: 'center' });
+  };
+}
+
+// Use the frame PTS while playing. A seek lands just inside the selected
+// frame, avoiding rounding to the previous sample in the MP4 time base.
+function nearest(seconds) {
+  let index = 0;
+  while (index + 1 < frames.length && (frames[index].t + frames[index + 1].t) / 2 <= seconds) index++;
+  return index;
+}
+function setPosition(index) {
+  video.currentTime = frames[index].t + .25 / data.fps;
+}
+function draw(index) {
+  current = index;
+  const f = frames[index];
+  $('scrub').value = index;
+  $('scrub').style.setProperty('--position', (100 * index / (frames.length - 1)) + '%');
+  $('time').textContent = f.t.toFixed(3);
+  $('frame').textContent = '#' + String(index + 1).padStart(3, '0');
+  $('path').setAttribute('d', $('showPath').checked ? f.track : '');
+  $('ball').style.display = $('showPath').checked && hasPoint(f.pred) ? '' : 'none';
+  if (hasPoint(f.pred)) {
+    $('ball').setAttribute('cx', f.pred.x);
+    $('ball').setAttribute('cy', f.pred.y);
+  }
+  $('reference').style.display = $('showTruth').checked ? '' : 'none';
+  if ($('showTruth').checked) {
+    for (const frame of frames) {
+      if (frame.dot) frame.dot.style.display = frame.index <= index ? '' : 'none';
+    }
+  }
+  $('mistakes').setAttribute('d', $('showErrors').checked ? f.crosses : '');
+  activeMark?.classList.remove('active');
+  activeMark = f.mark;
+  activeMark?.classList.add('active');
+  const descriptions = { miss:'漏追', error:'偏離', hit:'命中', '':'不可辨識' };
+  $('observation').textContent = f.inWindow ?
+    descriptions[f.state] + (finite(f.distance) ? ' · ' + format(f.distance, ' px', 2) : '') : '';
+}
+function seek(index) {
+  video.pause();
+  preview = false;
+  index = Math.max(0, Math.min(index, frames.length - 1));
+  if (video.readyState) setPosition(index);
+  draw(index);
+}
+function setButton() {
+  const label = video.paused ? '播放' : '暫停';
+  $('play').setAttribute('aria-label', label);
+  $('play').title = label + '（空白鍵）';
+  $('playIcon').setAttribute('d', video.paused ? 'M6 3 20 12 6 21Z' : 'M5 4h5v16H5ZM14 4h5v16h-5Z');
+}
+function toggle() {
+  if (!video.hasAttribute('src')) return;
+  if (!video.paused) return video.pause();
+  if (preview || current === frames.length - 1) seek(0);
+  video.play().catch(error => {
+    if (error.name !== 'AbortError') showVideoError();
+  });
+}
+function showVideoError() {
+  $('loading').hidden = true;
+  $('videoError').hidden = false;
+}
+function sync() {
+  if (video.paused) return;
+  if (videoSync) {
+    animation = video.requestVideoFrameCallback((_, frame) => {
+      draw(nearest(frame.mediaTime));
+      sync();
+    });
+  } else {
+    animation = requestAnimationFrame(() => {
+      draw(nearest(video.currentTime));
+      sync();
+    });
+  }
+}
+function cancelSync() {
+  if (animation !== undefined) {
+    if (videoSync) video.cancelVideoFrameCallback(animation);
+    else cancelAnimationFrame(animation);
+    animation = undefined;
+  }
+}
+
+video.onplay = () => { cancelSync(); sync(); setButton(); };
+video.onpause = () => {
+  cancelSync();
+  setButton();
+  if (video.ended) draw(frames.length - 1);
+  else if (!video.seeking && video.readyState >= 2) setPosition(current);
+};
+video.onerror = showVideoError;
+video.onloadeddata = video.onseeked = () => { $('loading').hidden = true; };
+$('play').onclick = document.querySelector('.stage').onclick = toggle;
+$('back').onclick = () => seek(current - 1);
+$('forward').onclick = () => seek(current + 1);
+$('scrub').oninput = event => seek(Number(event.target.value));
+$('speed').onchange = event => { video.playbackRate = Number(event.target.value); };
+for (const id of ['showPath', 'showTruth', 'showErrors']) $(id).onchange = () => draw(current);
+$('help').onclick = () => { video.pause(); $('guide').closest('dialog').showModal(); };
+document.onkeydown = event => {
+  if (!data || event.altKey || event.ctrlKey || event.metaKey || $('guide').closest('dialog').open) return;
+  if (event.target.matches('select, input')) return;
+  if (event.key === ' ' && event.target.matches('button:focus-visible')) return;
+  if (event.key === ' ') toggle();
+  else if (event.key === 'ArrowLeft') seek(current - 1);
+  else if (event.key === 'ArrowRight') seek(current + 1);
+  else return;
+  event.preventDefault();
+};
+
+if (window.CASES?.length) {
+  document.querySelector('main').hidden = false;
+  makeMenu(window.CASES);
+} else {
+  $('notice').textContent = '找不到回放資料。請確認已解壓縮完整資料夾，並將 data.js 放在本頁旁。';
+  $('notice').hidden = false;
+}

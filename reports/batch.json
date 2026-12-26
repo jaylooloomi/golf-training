@@ -1,0 +1,364 @@
+{
+  "dev": {
+    "n": 600,
+    "passed": 600,
+    "shots": 480,
+    "empty": 120,
+    "tp": 480,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_rate": 0.0,
+    "coverage": 0.9982864891415616,
+    "visible": 12485,
+    "missed": 18,
+    "speed": {
+      "availability": 0.9958333333333333,
+      "mae": 0.5126793890273501,
+      "p95": 1.3596545292687199
+    },
+    "angle": {
+      "availability": 0.9958333333333333,
+      "mae": 0.18719286887096034,
+      "p95": 0.4515971626590264
+    },
+    "carry": {
+      "availability": 0.9958333333333333,
+      "mae": 5.625842896742555,
+      "p95": 13.551897986704319
+    }
+  },
+  "validation": {
+    "n": 200,
+    "passed": 200,
+    "shots": 160,
+    "empty": 40,
+    "tp": 160,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_rate": 0.0,
+    "coverage": 0.997527498668803,
+    "visible": 4163,
+    "missed": 10,
+    "speed": {
+      "availability": 1.0,
+      "mae": 0.6041086464397327,
+      "p95": 1.4841557331457762
+    },
+    "angle": {
+      "availability": 1.0,
+      "mae": 0.22193752729842903,
+      "p95": 0.5209935488957147
+    },
+    "carry": {
+      "availability": 1.0,
+      "mae": 4.876683734913745,
+      "p95": 11.156101537255001
+    }
+  },
+  "holdout": {
+    "n": 200,
+    "passed": 200,
+    "shots": 160,
+    "empty": 40,
+    "tp": 160,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_rate": 0.0,
+    "coverage": 0.9986577950558214,
+    "visible": 4184,
+    "missed": 4,
+    "speed": {
+      "availability": 0.99375,
+      "mae": 0.5116159217653765,
+      "p95": 1.3018804676799898
+    },
+    "angle": {
+      "availability": 0.99375,
+      "mae": 0.1917335406961617,
+      "p95": 0.45789593742830087
+    },
+    "carry": {
+      "availability": 0.99375,
+      "mae": 5.274822604136641,
+      "p95": 11.18981982255132
+    }
+  },
+  "combined": {
+    "n": 1000,
+    "passed": 1000,
+    "shots": 800,
+    "empty": 200,
+    "tp": 800,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_rate": 0.0,
+    "coverage": 0.9982089522298618,
+    "visible": 20832,
+    "missed": 32,
+    "speed": {
+      "availability": 0.99625,
+      "mae": 0.5308219108483381,
+      "p95": 1.3894300077361579
+    },
+    "angle": {
+      "availability": 0.99625,
+      "mae": 0.19507381262077464,
+      "p95": 0.469031672404251
+    },
+    "carry": {
+      "availability": 0.99625,
+      "mae": 5.405419192329821,
+      "p95": 12.867373373537987
+    }
+  },
+  "strata": {
+    "straight": {
+      "n": 160,
+      "passed": 160,
+      "shots": 160,
+      "empty": 0,
+      "tp": 160,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_rate": 0.0,
+      "coverage": 0.9977857096607096,
+      "visible": 4193,
+      "missed": 9,
+      "speed": {
+        "availability": 0.99375,
+        "mae": 0.5153278102411696,
+        "p95": 1.3899432976300266
+      },
+      "angle": {
+        "availability": 0.99375,
+        "mae": 0.19239481054025015,
+        "p95": 0.5220575220918053
+      },
+      "carry": {
+        "availability": 0.99375,
+        "mae": 5.4677985652376275,
+        "p95": 12.664926396123686
+      }
+    },
+    "left": {
+      "n": 160,
+      "passed": 160,
+      "shots": 160,
+      "empty": 0,
+      "tp": 160,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_rate": 0.0,
+      "coverage": 0.9984798842461886,
+      "visible": 4236,
+      "missed": 6,
+      "speed": {
+        "availability": 1.0,
+        "mae": 0.5663006466107058,
+        "p95": 1.4807575332614125
+      },
+      "angle": {
+        "availability": 1.0,
+        "mae": 0.20094390468961962,
+        "p95": 0.47002876968773
+      },
+      "carry": {
+        "availability": 1.0,
+        "mae": 5.431856146946107,
+        "p95": 13.21896601687958
+      }
+    },
+    "right": {
+      "n": 160,
+      "passed": 160,
+      "shots": 160,
+      "empty": 0,
+      "tp": 160,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_rate": 0.0,
+      "coverage": 0.9978189509765597,
+      "visible": 4203,
+      "missed": 8,
+      "speed": {
+        "availability": 1.0,
+        "mae": 0.5201072937151313,
+        "p95": 1.2569997781587368
+      },
+      "angle": {
+        "availability": 1.0,
+        "mae": 0.18257997648592156,
+        "p95": 0.4384730844398023
+      },
+      "carry": {
+        "availability": 1.0,
+        "mae": 5.555023006660716,
+        "p95": 13.757170119539527
+      }
+    },
+    "occlusion": {
+      "n": 160,
+      "passed": 160,
+      "shots": 160,
+      "empty": 0,
+      "tp": 160,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_rate": 0.0,
+      "coverage": 0.9976976501282853,
+      "visible": 4000,
+      "missed": 7,
+      "speed": {
+        "availability": 0.9875,
+        "mae": 0.5541637642525641,
+        "p95": 1.459729276237846
+      },
+      "angle": {
+        "availability": 0.9875,
+        "mae": 0.20967747956258526,
+        "p95": 0.5302262210171448
+      },
+      "carry": {
+        "availability": 0.9875,
+        "mae": 5.262412240994954,
+        "p95": 12.549534126533585
+      }
+    },
+    "clutter": {
+      "n": 160,
+      "passed": 160,
+      "shots": 160,
+      "empty": 0,
+      "tp": 160,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_rate": 0.0,
+      "coverage": 0.9992625661375663,
+      "visible": 4200,
+      "missed": 2,
+      "speed": {
+        "availability": 1.0,
+        "mae": 0.4984049744608775,
+        "p95": 1.2016129178941914
+      },
+      "angle": {
+        "availability": 1.0,
+        "mae": 0.189938693899266,
+        "p95": 0.40868342506718375
+      },
+      "carry": {
+        "availability": 1.0,
+        "mae": 5.308608285998685,
+        "p95": 11.763770210264633
+      }
+    },
+    "empty": {
+      "n": 200,
+      "passed": 200,
+      "shots": 0,
+      "empty": 200,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "false_rate": 0.0,
+      "coverage": 0.0,
+      "visible": 0,
+      "missed": 0,
+      "speed": {
+        "availability": 0.0,
+        "mae": null,
+        "p95": null
+      },
+      "angle": {
+        "availability": 0.0,
+        "mae": null,
+        "p95": null
+      },
+      "carry": {
+        "availability": 0.0,
+        "mae": null,
+        "p95": null
+      }
+    }
+  },
+  "night": {
+    "n": 328,
+    "passed": 328,
+    "shots": 258,
+    "empty": 70,
+    "tp": 258,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_rate": 0.0,
+    "coverage": 0.9971292073482395,
+    "visible": 6722,
+    "missed": 15,
+    "speed": {
+      "availability": 0.9922480620155039,
+      "mae": 0.5495796244748925,
+      "p95": 1.4509290789956424
+    },
+    "angle": {
+      "availability": 0.9922480620155039,
+      "mae": 0.1960317296060829,
+      "p95": 0.45373144877196303
+    },
+    "carry": {
+      "availability": 0.9922480620155039,
+      "mae": 5.112316691934296,
+      "p95": 13.65070974756754
+    }
+  },
+  "day": {
+    "n": 672,
+    "passed": 672,
+    "shots": 542,
+    "empty": 130,
+    "tp": 542,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_rate": 0.0,
+    "coverage": 0.9987229267307078,
+    "visible": 14110,
+    "missed": 17,
+    "speed": {
+      "availability": 0.9981549815498155,
+      "mae": 0.5219458023670109,
+      "p95": 1.3584553812040312
+    },
+    "angle": {
+      "availability": 0.9981549815498155,
+      "mae": 0.19462052842809643,
+      "p95": 0.47946732887766785
+    },
+    "carry": {
+      "availability": 0.9981549815498155,
+      "mae": 5.544114645382046,
+      "p95": 12.493499716766792
+    }
+  }
+}
