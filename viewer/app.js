@@ -303,7 +303,7 @@ $('speed').onchange = event => { video.playbackRate = Number(event.target.value)
 for (const id of ['showPath', 'showTruth', 'showErrors']) $(id).onchange = () => draw(current);
 $('help').onclick = () => { video.pause(); $('guide').closest('dialog').showModal(); };
 document.onkeydown = event => {
-  if (!data || event.altKey || event.ctrlKey || event.metaKey || $('guide').closest('dialog').open) return;
+  if (!data || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
   if (event.target.matches('select, input')) return;
   if (event.key === ' ' && event.target.matches('button:focus-visible')) return;
   if (event.key === ' ') toggle();
@@ -320,3 +320,109 @@ if (window.CASES?.length) {
   $('notice').textContent = '找不到回放資料。請確認已解壓縮完整資料夾，並將 data.js 放在本頁旁。';
   $('notice').hidden = false;
 }
+
+const DEFAULT_TRACK = 'A';
+
+function setupSound() {
+  const storageKey = 'golfLab.sound.v1';
+  const settings = { muted: true, track: DEFAULT_TRACK, music: 32, ambient: 20 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved) {
+      settings.muted = saved.muted !== false;
+      if (['A', 'B', 'C', 'D', 'E'].includes(saved.track)) settings.track = saved.track;
+      for (const key of ['music', 'ambient']) {
+        if (finite(saved[key]) && saved[key] >= 0 && saved[key] <= 100) settings[key] = saved[key];
+      }
+    }
+  } catch { /* Private browsing may disable storage. */ }
+
+  const channels = ['music', 'ambient'].map(key => {
+    const audio = new Audio();
+    audio.loop = true;
+    audio.preload = 'none';
+    return { key, audio };
+  });
+  const hint = $('soundInfo').textContent;
+  let context, unlocked = false;
+
+  // iOS can expose read-only media volume. Use a separate gain node per
+  // channel there, keeping normal file-based playback on other platforms.
+  function setVolume(channel) {
+    const value = settings[channel.key] / 100;
+    if (!channel.gain) {
+      try { channel.audio.volume = value; } catch { /* try Web Audio below */ }
+      if (Math.abs(channel.audio.volume - value) < .001) return;
+      const AudioEngine = window.AudioContext || window.webkitAudioContext;
+      if (!context) context = new AudioEngine();
+      channel.gain = context.createGain();
+      context.createMediaElementSource(channel.audio).connect(channel.gain).connect(context.destination);
+    }
+    if (context.state === 'suspended') context.resume().catch(() => warn(channel));
+    channel.gain.gain.value = value;
+  }
+
+  function warn(channel) {
+    if (settings.muted || !settings[channel.key] || document.hidden) return;
+    const label = channel.key === 'music' ? '背景音樂' : '環境音';
+    $('soundInfo').textContent = label + '無法播放，請確認音檔和瀏覽器播放權限。';
+    $('soundInfo').classList.add('warning');
+    if (!document.querySelector('dialog[open]')) $('soundDialog').showModal();
+  }
+
+  function refresh() {
+    const active = unlocked && !settings.muted;
+    const label = active ? '全部靜音' : '開啟聲音';
+    $('mute').title = $('soundToggle').textContent = label;
+    $('mute').setAttribute('aria-label', label);
+    $('mute').classList.toggle('active', active);
+    $('soundToggle').classList.toggle('active', active);
+    $('soundInfo').textContent = !settings.music && !settings.ambient ? '兩個音軌的音量皆為 0%，請調高音量。' : hint;
+    $('soundInfo').classList.remove('warning');
+    $('track').value = settings.track;
+    for (const channel of channels) {
+      const { key, audio } = channel;
+      $(key).value = settings[key];
+      $(key + 'Level').textContent = settings[key] + '%';
+      if (!active || document.hidden || settings[key] === 0) {
+        audio.pause();
+        continue;
+      }
+      const id = key === 'music' ? settings.track : 'F';
+      if (channel.id !== id) {
+        audio.pause();
+        channel.id = id;
+        audio.src = window.SOUNDS?.[id] || 'audio/' + id + '.mp3';
+      }
+      try {
+        setVolume(channel);
+        if (audio.paused) audio.play().catch(error => {
+          if (error.name !== 'AbortError' && channel.id === id) warn(channel);
+        });
+      } catch { warn(channel); }
+    }
+  }
+
+  function update(key, value) {
+    settings[key] = value;
+    unlocked = true;
+    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* Session only. */ }
+    refresh();
+  }
+
+  $('soundSettings').onclick = () => $('soundDialog').showModal();
+  $('mute').onclick = $('soundToggle').onclick = () => update('muted', unlocked && !settings.muted);
+  $('track').onchange = event => update('track', event.target.value);
+  for (const { key } of channels) $(key).oninput = event => update(key, Number(event.target.value));
+  // Restore sound only from a user gesture, never by autoplay on page load.
+  document.addEventListener('click', () => {
+    if (unlocked || settings.muted) return;
+    unlocked = true;
+    refresh();
+  }, { once:true });
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('pagehide', () => channels.forEach(({audio}) => audio.pause()));
+  window.addEventListener('pageshow', refresh);
+  refresh();
+}
+setupSound();

@@ -17,6 +17,7 @@ let tracker = try Tracker(orientation)
 var pixels = [UInt8](repeating: 0, count: width * height)
 var time = 0.0
 var output = Replay()
+var imported = ImportedHit()
 while fread(&time, 8, 1, stdin) == 1 {
     let (ball, triggered) = try pixels.withUnsafeMutableBufferPointer { data -> (Ball?, Bool) in
         guard fread(data.baseAddress!, 1, data.count, stdin) == data.count else {
@@ -24,7 +25,7 @@ while fread(&time, 8, 1, stdin) == 1 {
         }
         return try tracker.step(data.baseAddress!, stride: rotated ? height : width, time: time)
     }
-    if triggered { output.hits.append(time) }
+    if triggered { try imported.register(at: time); output.hits.append(time) }
     output.samples.append(Sample(time: time, ball: ball))
 }
 FileHandle.standardOutput.write(try JSONEncoder().encode(output))

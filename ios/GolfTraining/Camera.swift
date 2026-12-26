@@ -244,7 +244,8 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Obse
                     do {
                         try library.save(shot, movie: url)
                         self.count += 1
-                        self.status = "等待擊球"
+                        // Another swing may already be in its post-roll.
+                        if self.status == "儲存中" { self.status = "等待擊球" }
                     } catch {
                         try? FileManager.default.removeItem(at: url)
                         library.error = error.localizedDescription

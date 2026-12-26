@@ -21,7 +21,19 @@
       Golf Lab
     </div>
     <h1>擊球追蹤沙盒</h1>
-    <button id="help" class="plain" aria-haspopup="dialog">
+    <div class="sound-bar">
+      <button id="mute" title="開啟聲音" aria-label="開啟聲音">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+          <path class="silent" d="m16 10 5 5m-5 0 5-5"/>
+          <path class="audible" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+        </svg>
+      </button>
+      <button id="soundSettings" aria-haspopup="dialog" aria-label="聲音設定">
+        聲音<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+    <button id="help" class="plain" aria-haspopup="dialog" aria-label="使用說明">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-.9.4-1 1-1 1.7M12 16h.01"/></svg>
       使用說明
     </button>
@@ -114,6 +126,41 @@
       </section>
     </aside>
   </main>
+
+  <dialog id="soundDialog" aria-labelledby="soundTitle">
+    <form method="dialog"><button aria-label="關閉">×</button></form>
+    <h2 id="soundTitle">聲音設定</h2>
+    <div class="channel">
+      <label for="track">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17V6l12-3v11M8 10l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>
+        背景音樂
+      </label>
+      <select id="track">
+        <option value="A">晨光果嶺</option>
+        <option value="B">揮桿節拍</option>
+        <option value="C">暮色球道</option>
+        <option value="D">慢鏡之間</option>
+        <option value="E">會館午後</option>
+      </select>
+      <div class="volume">
+        <input type="range" min="0" max="100" id="music" aria-label="背景音樂音量">
+        <output id="musicLevel" for="music"></output>
+      </div>
+    </div>
+    <div class="channel">
+      <label for="ambient">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h9a3 3 0 1 0-3-3M3 12h16a2.5 2.5 0 1 0-2.5-2.5M5 16h9a2.5 2.5 0 1 1-2.5 2.5"/></svg>
+        環境音
+      </label>
+      <span>林間微風</span>
+      <div class="volume">
+        <input type="range" min="0" max="100" id="ambient" aria-label="環境音音量">
+        <output id="ambientLevel" for="ambient"></output>
+      </div>
+    </div>
+    <button id="soundToggle">開啟聲音</button>
+    <p id="soundInfo" role="status">調至 0% 可單獨關閉該音軌。切換到其他分頁時會暫停播放。</p>
+  </dialog>
 
   <dialog aria-labelledby="guide">
     <form method="dialog"><button aria-label="關閉">×</button></form>

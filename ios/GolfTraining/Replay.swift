@@ -18,6 +18,7 @@ struct Replay: View {
                 }.accessibilityLabel("返回")
                 Text("\(shot.demo?.rawValue ?? shot.source.rawValue)   /   \(shot.club)").font(.headline)
                 Spacer()
+                SoundButton()
                 ShareLink(item: shot.video) {
                     Image(systemName: "square.and.arrow.up").frame(width: 40, height: 40)
                 }.accessibilityLabel("分享原始影片")

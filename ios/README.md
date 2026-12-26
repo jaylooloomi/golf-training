@@ -19,6 +19,10 @@ xcodebuild -project ios/GolfTraining.xcodeproj -scheme GolfTraining \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
+## 練習配樂與環境音
+
+點首頁或回放頁的喇叭，開啟聲音或點選曲名開始試聽。背景配樂與林間微風可獨立調音量，任一滑桿調到零可單獨停用。初次安裝靜音，選曲及音量儲存在裝置。音訊遵循 iPhone 靜音模式，拍攝及進入背景時暫停，回放時音樂不隨影片變速。詳見 [評選紀錄](../reports/music.md)。
+
 ## 實機取景
 
 - 選球桿後按「開始拍攝」，允許相機權限。將手機直立固定在白球正後方，避開揮桿路徑。讓白球對準畫面下方圓圈，目標線朝向球道。圓圈是取景指引，追蹤器會自行尋找靜止球。
@@ -29,7 +33,7 @@ xcodebuild -project ios/GolfTraining.xcodeproj -scheme GolfTraining \
 
 ## 資料處理
 
-練習紀錄保存在 App 的 Application Support/Practice，每桿一個 UUID 目錄，包含原始影片和 `shot.json`。程式會排除此目錄的裝置備份，不會主動上傳。分享鍵只匯出原始影片，不含軌跡。相機模式不錄音，匯入影片原本的音訊與附帶資訊會保留。回放頁刪除會移除 App 內副本及紀錄，不會改動使用者原始檔案。
+練習紀錄保存在 App 的 Application Support/Practice，每桿一個 UUID 目錄，包含原始影片和 `shot.json`。程式會排除此目錄的裝置備份，不會主動上傳。分享鍵只匯出原始影片，不含軌跡。相機模式不錄音，匯入影片原本的音訊與附帶資訊會保留。回放頁刪除會移除 App 內副本及紀錄，不會改動使用者原始檔案。剩餘容量不足 100 MB 時限制新錄影與匯入，仍可讀取和刪除已有紀錄。
 
 ## 驗證項目
 
@@ -37,7 +41,7 @@ xcodebuild -project ios/GolfTraining.xcodeproj -scheme GolfTraining \
 
 ```bash
 mkdir -p .build
-swiftc ios/GolfTraining/Timeline.swift ios/Tests/main.swift -o .build/check-timeline
+swiftc ios/GolfTraining/Timeline.swift ios/GolfTraining/Storage.swift ios/GolfTraining/ListeningOptions.swift ios/Tests/main.swift -o .build/check-timeline
 .build/check-timeline
 swiftc -frontend -parse ios/GolfTraining/*.swift
 swiftc -typecheck -import-objc-header ios/GolfTraining/Bridge.h \
@@ -46,8 +50,11 @@ swiftc -typecheck -import-objc-header ios/GolfTraining/Bridge.h \
 
 `Tests/main.swift` 使用時間戳與關鍵影格標記測試連續兩次擊球的錄影切點、重複時間戳拒絕、掉格後的逐格定位、JSON 還原與含記憶體填充的 90 度旋轉。共用 Swift／C++ 追蹤結果由上層 `make parity` 比對。這些測試不涵蓋 iOS 系統解碼器、相機、硬體編碼器或 SwiftUI 互動。
 
+在 Mac 上可執行 `make check-swift check-apple`，測試設定與儲存邏輯，並透過 AVFoundation 讀取六段內建影片，以沙盒真值評分。
+
 實機驗收仍需逐項記錄機型、OS、設定及結果。
 
+- [ ] 試聽五首曲目與環境音，確認靜音開關、音量記憶、來電、切換背景、拍攝暫停與匯出原音。
 - [ ] 六段沙盒影片與桌面結果比對，確認直式、影片旋轉、擊球時刻及球心對齊。
 - [ ] 分別匯入相簿及檔案，測試取消、無擊球、損壞、超時與權限拒絕。
 - [ ] 連續錄影後回看每一桿，檢查第二段起始影格可解碼、前後錄影長度、聲音、球桿、重開後紀錄、篩選、刪除及分享。

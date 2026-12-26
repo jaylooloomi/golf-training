@@ -3,41 +3,6 @@ import AVFoundation
 import CoreTransferable
 import UniformTypeIdentifiers
 
-enum Storage {
-    static var root: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Practice", isDirectory: true)
-    }
-
-    static func prepare(extra: Int64 = 0) throws {
-        let manager = FileManager.default
-        var folder = root
-        try manager.createDirectory(at: folder, withIntermediateDirectories: true)
-        var options = URLResourceValues()
-        options.isExcludedFromBackup = true
-        try folder.setResourceValues(options)
-        let capacity = try folder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-        if let bytes = capacity.volumeAvailableCapacityForImportantUsage, bytes - extra < 100_000_000 {
-            throw PracticeError.disk
-        }
-    }
-
-    static func temporary(_ ext: String) -> URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-            .appendingPathExtension(ext)
-    }
-}
-
-extension Shot {
-    var directory: URL { Storage.root.appendingPathComponent(id.uuidString, isDirectory: true) }
-    var video: URL {
-        if demo == .empty, let url = Bundle.main.url(forResource: Demo.empty.file, withExtension: "mp4") {
-            return url
-        }
-        return directory.appendingPathComponent(filename)
-    }
-}
-
 /// A PhotosPicker URL can expire as soon as its callback returns.
 struct PickerMovie: Transferable {
     let url: URL
@@ -68,20 +33,11 @@ final class Library: ObservableObject {
 
     init() {
         do {
-            try Storage.prepare()
-            let folders = try FileManager.default.contentsOfDirectory(at: Storage.root,
-                includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
-            for folder in folders {
-                guard let bytes = try? Data(contentsOf: folder.appendingPathComponent("shot.json")),
-                      let shot = try? JSONDecoder().decode(Shot.self, from: bytes),
-                      !shot.frames.isEmpty, shot.id.uuidString == folder.lastPathComponent,
-                      FileManager.default.fileExists(atPath: shot.video.path) else {
-                    error = "部分練習紀錄無法讀取，其餘紀錄仍可使用。"
-                    continue
-                }
-                shots.append(shot)
+            let history = try Storage.history(at: Storage.root)
+            shots = history.records
+            if history.skipped > 0 {
+                error = "部分練習紀錄無法讀取，其餘紀錄仍可使用。"
             }
-            shots.sort { $0.date > $1.date }
         } catch { self.error = error.localizedDescription }
     }
 
@@ -163,6 +119,7 @@ enum Analyzer {
         let duration = try await asset.load(.duration)
         guard duration.seconds.isFinite, duration.seconds <= 60 else { throw PracticeError.length }
         let matrix = try await track.load(.preferredTransform)
+        let (a, b, c, d) = try Rotation.coefficients([matrix.a, matrix.b, matrix.c, matrix.d])
         let reader = try AVAssetReader(asset: asset)
         let frames = AVAssetReaderTrackOutput(track: track, outputSettings: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
@@ -174,14 +131,13 @@ enum Analyzer {
         defer { if reader.status == .reading { reader.cancelReading() } }
         var tracker: Tracker?
         var timeline: [Sample] = []
-        var hit: Double?
+        var hit = ImportedHit()
         while let sample = frames.copyNextSampleBuffer() {
             try Task.checkCancellation()
             try autoreleasepool {
                 guard let image = CMSampleBufferGetImageBuffer(sample) else { throw PracticeError.badFrame }
                 let orientation = try Rotation(width: CVPixelBufferGetWidth(image),
-                    height: CVPixelBufferGetHeight(image), a: Int(matrix.a.rounded()), b: Int(matrix.b.rounded()),
-                    c: Int(matrix.c.rounded()), d: Int(matrix.d.rounded()))
+                    height: CVPixelBufferGetHeight(image), a: a, b: b, c: c, d: d)
                 if tracker == nil { tracker = try Tracker(orientation) }
                 guard let engine = tracker, engine.rotation.width == orientation.width,
                       engine.rotation.height == orientation.height else { throw PracticeError.badFrame }
@@ -189,7 +145,7 @@ enum Analyzer {
                 guard time.isFinite, time >= 0, time > (timeline.last?.time ?? -1) else { return }
                 guard timeline.count < 16_000, time <= 60 else { throw PracticeError.length }
                 let (ball, struck) = try engine.read(image, at: time)
-                if struck, hit == nil { hit = time }
+                if struck { try hit.register(at: time) }
                 timeline.append(Sample(time: time, ball: ball))
             }
         }
@@ -197,6 +153,6 @@ enum Analyzer {
         guard let orientation = tracker?.rotation, !timeline.isEmpty else { throw PracticeError.noVideo }
         return Shot(id: UUID(), date: Date(), club: club, source: source,
                     filename: "clip." + url.pathExtension, width: orientation.width, height: orientation.height,
-                    frames: timeline, impact: hit ?? 0)
+                    frames: timeline, impact: hit.time ?? 0)
     }
 }

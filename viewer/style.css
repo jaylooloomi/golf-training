@@ -30,7 +30,7 @@ header { height:80px; border-bottom:1px solid var(--border) }
 .brand { gap:9px; font:bold 25px/1 Arial,sans-serif; letter-spacing:-1.1px }
 .brand svg { color:var(--lime) }
 h1 { margin-left:20px; border-left:1px solid #39413f; padding-left:20px; font-size:17px; font-weight:500; letter-spacing:.06em }
-.plain { margin-left:auto; color:var(--muted); gap:7px; font-size:14px; padding:10px 0 }
+.plain { margin-left:22px; color:var(--muted); gap:7px; font-size:14px; padding:10px 0 }
 .plain svg { width:18px }
 .plain:hover,.actions button:not(#play):enabled:hover { color:var(--lime) }
 main { display:grid; grid-template-columns:minmax(224px,.85fr) minmax(370px,1.9fr) minmax(283px,1.08fr); gap:var(--gap); margin:var(--gap) 0 }
@@ -122,8 +122,30 @@ dialog { max-width:min(90vw,490px); padding:28px }
 dialog::backdrop { background:#030605bc }
 dialog h3 { color:var(--lime); margin-top:18px }
 dialog p { margin-top:8px; font-size:14px; color:#d0dcd5 }
-dialog button { position:absolute; right:20px; top:16px; font-size:26px; padding:4px 10px }
+dialog form button { position:absolute; right:20px; top:16px; font-size:26px; padding:4px 10px }
 #notice { margin-top:30px; color:var(--orange) }
+
+.sound-bar { display:flex; align-items:center; margin-left:auto; background:var(--panel); border:1px solid var(--border); border-radius:10px; color:#c3d0ca }
+.sound-bar button { height:36px; padding:0 10px; font-size:14px; gap:6px }
+.sound-bar button:hover,.sound-bar .active { color:var(--lime) }
+#mute svg { width:20px }
+#mute:not(.active) .audible, #mute.active .silent { display:none }
+#soundSettings svg { width:14px }
+#soundSettings::before { content:""; width:1px; height:17px; margin-left:-10px; margin-right:4px; background:#3a4742 }
+#soundDialog { width:min(90vw,400px); padding:24px }
+.channel { display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; border-top:1px solid var(--border); margin-top:20px; padding-top:18px }
+.channel label { display:flex; align-items:center; gap:9px; font-weight:500 }
+.channel svg { width:19px; fill:none; stroke:var(--lime); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.channel select,.channel span { font-size:14px }
+.channel select { border:1px solid #394842; border-radius:8px; background:#222e29; padding:7px 10px }
+.channel span { color:var(--muted) }
+.volume { grid-column:1/-1; display:flex; gap:12px; align-items:center; font-size:14px }
+.volume input { accent-color:var(--lime); flex:1; height:30px; min-width:0 }
+.volume output { text-align:right; width:44px }
+#soundToggle { border-radius:10px; background:var(--lime); color:#172412; justify-content:center; font-weight:600; width:100%; padding:11px; margin-top:20px }
+#soundToggle.active { color:var(--ink); background:#2b3833 }
+#soundInfo { color:var(--muted); font-size:13px; margin-top:12px }
+#soundInfo.warning { color:var(--orange) }
 
 @media (max-height:820px) and (min-width:981px) {
   :root { --pad:16px; --gap:16px }
@@ -166,7 +188,9 @@ dialog button { position:absolute; right:20px; top:16px; font-size:26px; padding
   .brand { font-size:20px; gap:4px }
   .brand svg { width:32px }
   h1 { font-size:14px; padding-left:10px; margin-left:10px; letter-spacing:0 }
-  .plain { font-size:12px; gap:4px }
+  .plain { font-size:12px; gap:4px; margin-left:12px }
+  .sound-bar button { font-size:13px; padding:0 7px; gap:3px }
+  #soundSettings::before { margin-left:-7px }
   main { display:flex; flex-direction:column; margin-top:10px; gap:10px }
   .scene { padding:8px 11px; font-size:13px; min-height:36px }
   .player { order:1; min-height:0 }
@@ -186,9 +210,14 @@ dialog button { position:absolute; right:20px; top:16px; font-size:26px; padding
   .clock { font-size:11px }
   .transport { margin:0 }
 }
-@media (max-width:378px) {
-  .plain { font-size:0 }
+@media (max-width:460px) {
+  .plain { font-size:0; gap:0; margin-left:10px }
   .plain svg { width:21px }
+}
+@media (max-width:378px) {
+  #soundSettings { font-size:0; gap:0 }
+  h1 { font-size:13px; padding-left:7px; margin-left:7px }
+  #soundDialog { padding:18px }
   .layers i,.stamp small { display:none }
   .clock { max-width:55px }
   .actions button { width:32px }

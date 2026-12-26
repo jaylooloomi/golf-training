@@ -4,6 +4,8 @@ enum PracticeError: String, LocalizedError {
     case noVideo = "無法讀取影片。請確認檔案完整並使用原始影片。"
     case portrait = "請選擇直式、未裁切的擊球影片。"
     case length = "請裁剪為 60 秒以內的單次擊球，再重新匯入。"
+    case multipleHits = "偵測到多次擊球，請裁成一桿後再匯入。"
+    case transform = "影片有傾斜或縮放，請先轉存為直式原尺寸影片再匯入。"
     case noHit = "未偵測到擊球。請保留起球前的靜止畫面，並讓球靠近畫面下方中央。"
     case badFrame = "無法處理影格，請嘗試一般 SDR 高畫質影片。"
     case camera = "找不到支援直式錄影的後置相機。"
@@ -18,6 +20,16 @@ enum PracticeError: String, LocalizedError {
 struct Ball: Codable, Equatable {
     let x: Double
     let y: Double
+}
+
+/// Imported clips represent one shot. A second launch must not silently
+/// become an unrelated trajectory inside the same saved recording.
+struct ImportedHit {
+    private(set) var time: Double?
+    mutating func register(at stamp: Double) throws {
+        guard time == nil else { throw PracticeError.multipleHits }
+        time = stamp
+    }
 }
 
 struct Sample: Codable {
@@ -101,6 +113,16 @@ struct Rotation {
         width = a == 0 ? h : w
         height = a == 0 ? w : h
         guard height > width else { throw PracticeError.portrait }
+    }
+
+    // Lossless rotations and reflections are supported. Rounding arbitrary
+    // angles or scales would misalign the overlay with AVPlayer's transform.
+    static func coefficients(_ values: [CGFloat]) throws -> (Int, Int, Int, Int) {
+        guard values.count == 4, values.allSatisfy({
+            $0.isFinite && abs($0) <= 1.0001 && abs($0 - $0.rounded()) < 0.0001
+        }) else { throw PracticeError.transform }
+        let v = values.map { Int($0.rounded()) }
+        return (v[0], v[1], v[2], v[3])
     }
 
     var identity: Bool { a == 1 && d == 1 }

@@ -2,11 +2,15 @@
 import base64
 from pathlib import Path
 import sys
+import json
 
 folder = Path(__file__).resolve().parent
 text = (folder/'index.html').read_text()
 app = (folder/'app.js').read_text()
 cases = (folder/'data.js').read_text()
+sounds = {k: 'data:audio/mpeg;base64,'+base64.b64encode((folder/'audio'/(k+'.mp3')).read_bytes()).decode('ascii')
+          for k in 'ABCDEF'}
+cases += 'window.SOUNDS='+json.dumps(sounds)+';'
 for path in folder.glob('*.mp4'):
     body = base64.b64encode(path.read_bytes()).decode('ascii')
     cases = cases.replace(f'"{path.name}"', f'"data:video/mp4;base64,{body}"')

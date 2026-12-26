@@ -49,3 +49,85 @@ var out = [UInt8](repeating: 0, count: 6)
 rotation.copy(input, stride: 4, into: &out)
 precondition(out == [4, 1, 5, 2, 6, 3])
 print("PASS: two-shot recording at 30/60/120 fps, invalid PTS, replay timing, JSON and rotation")
+
+// Low-space write rejection must never prevent reopening or clearing history.
+func checkHistory() throws {
+    let manager = FileManager.default
+    let folder = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? manager.removeItem(at: folder) }
+    let firstLaunch = try Storage.history(at: folder)
+    precondition(firstLaunch.records.isEmpty && !manager.fileExists(atPath: folder.path))
+    let saved = Shot(id: UUID(), date: Date(), club: "D", source: .camera, filename: "clip.mov",
+                     width: 1080, height: 1920, frames: samples, impact: pts[1])
+    let directory = folder.appendingPathComponent(saved.id.uuidString)
+    try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+    try JSONEncoder().encode(saved).write(to: directory.appendingPathComponent("shot.json"))
+    try Data([1]).write(to: directory.appendingPathComponent(saved.filename))
+    try manager.createDirectory(at: folder.appendingPathComponent("incomplete"), withIntermediateDirectories: true)
+    for (bytes, extra) in [(99_999_999, 0), (100_000_100, 101)] {
+        do {
+            try Storage.checkSpace(available: Int64(bytes), extra: Int64(extra))
+            fatalError("Insufficient space accepted")
+        } catch PracticeError.disk { }
+    }
+    try Storage.checkSpace(available: 100_000_100, extra: 100)
+    let history = try Storage.history(at: folder)
+    precondition(history.records.map(\.id) == [saved.id] && history.skipped == 1)
+    try manager.removeItem(at: directory)
+    let cleared = try Storage.history(at: folder)
+    precondition(cleared.records.isEmpty && cleared.skipped == 1)
+}
+try checkHistory()
+print("PASS: low space, incomplete record, read-only startup and history cleanup")
+
+var imported = ImportedHit()
+try imported.register(at: 1.25)
+do {
+    try imported.register(at: 3.25)
+    fatalError("Two swings imported as one")
+} catch PracticeError.multipleHits { }
+precondition(imported.time == 1.25)
+let transform = try Rotation.coefficients([0.000001, 1, -1, 0])
+precondition(transform == (0, 1, -1, 0))
+for matrix: [CGFloat] in [[.nan, 0, 0, 1], [1.25, 0, 0, 1.25], [0.985, 0.174, -0.174, 0.985]] {
+    do {
+        _ = try Rotation.coefficients(matrix)
+        fatalError("Unsupported transform accepted")
+    } catch PracticeError.transform { }
+}
+print("PASS: single-shot import, near-orthogonal, tilted and scaled video transforms")
+
+func checkListeningOptions() {
+    let suite = UUID().uuidString
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+    var state = ListeningOptions.load(from: defaults)
+    precondition(!state.enabled && Track.allCases.count == 5)
+    for track in Track.allCases {
+        state.enabled = true
+        state.track = track
+        state.save(to: defaults)
+        precondition(ListeningOptions.load(from: defaults) == state)
+        for active in [false, true] {
+            for filming in [false, true] {
+                for interrupted in [false, true] {
+                    let plays = state.audible(active: active, filming: filming, interrupted: interrupted)
+                    precondition(plays == (active && !filming && !interrupted))
+                }
+            }
+        }
+    }
+    state.music = 0
+    precondition(state.audible(active: true, filming: false, interrupted: false))
+    state.air = 0
+    precondition(!state.audible(active: true, filming: false, interrupted: false))
+    state.music = 0.5
+    precondition(state.audible(active: true, filming: false, interrupted: false))
+    state.enabled = false
+    precondition(!state.audible(active: true, filming: false, interrupted: false))
+    state.air = 2
+    state.save(to: defaults)
+    precondition(ListeningOptions.load(from: defaults) == ListeningOptions())
+}
+checkListeningOptions()
+print("PASS: five soundtrack choices, saved levels, mute, camera and interruption policy")

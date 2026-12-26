@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import AVFoundation
 import UniformTypeIdentifiers
 
 enum Ink {
@@ -33,15 +34,24 @@ struct Kicker: View {
 @main
 struct Fairway: App {
     @StateObject private var library = Library()
+    @StateObject private var sound = Soundscape()
+    @Environment(\.scenePhase) private var phase
     var body: some Scene {
         WindowGroup {
-            Dashboard().environmentObject(library).tint(Ink.lime).preferredColorScheme(.dark)
+            Dashboard().environmentObject(library).environmentObject(sound)
+                .tint(Ink.lime).preferredColorScheme(.dark)
+                .onChange(of: phase, initial: true) { _, phase in
+                    sound.update(active: phase == .active)
+                }
+                .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)
+                    .receive(on: DispatchQueue.main)) { sound.interruption($0) }
         }
     }
 }
 
 private struct Dashboard: View {
     @EnvironmentObject private var library: Library
+    @EnvironmentObject private var sound: Soundscape
     @State private var history = false
     @State private var camera = false
     @State private var files = false
@@ -61,6 +71,7 @@ private struct Dashboard: View {
                     Image(systemName: "flag.checkered").foregroundStyle(Ink.lime)
                     Text(history ? "練習紀錄" : "球道筆記").font(.title2.bold())
                     Spacer()
+                    SoundButton()
                     Button {
                         history.toggle()
                     } label: {
@@ -109,7 +120,7 @@ private struct Dashboard: View {
                 }
             }
         }
-        .fullScreenCover(isPresented: $camera) { CameraView().environmentObject(library) }
+        .fullScreenCover(isPresented: $camera, onDismiss: { sound.camera(false) }) { CameraView().environmentObject(library) }
         .fullScreenCover(item: $library.detail) { shot in Replay(shot: shot).environmentObject(library) }
         .fileImporter(isPresented: $files, allowedContentTypes: [.movie]) { result in
             switch result {
@@ -185,7 +196,7 @@ private struct Dashboard: View {
                     }.frame(minWidth: 70, minHeight: 42).padding(.horizontal, 6).background(Ink.panel, in: Capsule())
                 }
             }
-            Button { camera = true } label: {
+            Button { sound.camera(true); camera = true } label: {
                 Label("開始拍攝", systemImage: "video.fill")
             }.buttonStyle(Action(primary: true))
             HStack(spacing: 10) {

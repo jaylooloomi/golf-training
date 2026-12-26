@@ -20,3 +20,5 @@ jobs:
           xcodebuild -project ios/GolfTraining.xcodeproj -scheme GolfTraining \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build
+      - name: Check storage, recording and AVFoundation playback
+        run: make check-swift check-apple

@@ -31,3 +31,13 @@ SWIFT_FILES = ios/GolfTraining/Timeline.swift ios/GolfTraining/Tracker.swift tes
 PARITY_DIR ?= runs/final-40000
 parity: .build/replay
 	$(PYTHON) tests/parity.py $(PARITY_DIR)
+
+.PHONY: check-swift check-apple
+check-swift:
+	mkdir -p .build
+	$(SWIFTC) ios/GolfTraining/Timeline.swift ios/GolfTraining/Storage.swift ios/GolfTraining/ListeningOptions.swift ios/Tests/main.swift -o .build/check-timeline
+	.build/check-timeline
+
+check-apple: .build/replay
+	$(SWIFTC) -parse-as-library -import-objc-header $(BRIDGE) ios/GolfTraining/Timeline.swift ios/GolfTraining/Storage.swift ios/GolfTraining/Tracker.swift ios/GolfTraining/Library.swift ios/Tests/AppleReplay/Check.swift .build/core.o $(CXX_LIB) -o .build/apple-replay
+	.build/apple-replay

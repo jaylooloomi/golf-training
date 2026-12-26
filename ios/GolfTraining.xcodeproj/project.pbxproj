@@ -10,11 +10,20 @@
 		B00000000000000000000002 /* Camera.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000002; };
 		B00000000000000000000003 /* CameraView.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000003; };
 		B00000000000000000000004 /* Library.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000004; };
+		B00000000000000000000015 /* Storage.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000015; };
+		B00000000000000000000017 /* ListeningOptions.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000017; };
+		B00000000000000000000016 /* Soundscape.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000016; };
 		B00000000000000000000005 /* Replay.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000005; };
 		B00000000000000000000006 /* Timeline.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000006; };
 		B00000000000000000000007 /* Tracker.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000007; };
 		B00000000000000000000008 /* tracker.cpp */ = {isa = PBXBuildFile; fileRef = A00000000000000000000008; };
 		B00000000000000000000009 /* Practice.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000009; };
+		B00000000000000000000023 /* F.m4a */ = {isa = PBXBuildFile; fileRef = A00000000000000000000023; };
+		B00000000000000000000022 /* E.m4a */ = {isa = PBXBuildFile; fileRef = A00000000000000000000022; };
+		B00000000000000000000021 /* D.m4a */ = {isa = PBXBuildFile; fileRef = A00000000000000000000021; };
+		B00000000000000000000020 /* C.m4a */ = {isa = PBXBuildFile; fileRef = A00000000000000000000020; };
+		B00000000000000000000019 /* B.m4a */ = {isa = PBXBuildFile; fileRef = A00000000000000000000019; };
+		B00000000000000000000018 /* A.m4a */ = {isa = PBXBuildFile; fileRef = A00000000000000000000018; };
 		B0000000000000000000000A /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000A; };
 		B0000000000000000000000B /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000B; };
 		B00000000000000000000010 /* left.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000010; };
@@ -29,11 +38,20 @@
 		A00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Camera.swift; sourceTree = "<group>"; };
 		A00000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraView.swift; sourceTree = "<group>"; };
 		A00000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		A00000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
+		A00000000000000000000017 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningOptions.swift; sourceTree = "<group>"; };
+		A00000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Soundscape.swift; sourceTree = "<group>"; };
 		A00000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Replay.swift; sourceTree = "<group>"; };
 		A00000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Timeline.swift; sourceTree = "<group>"; };
 		A00000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tracker.swift; sourceTree = "<group>"; };
 		A00000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = tracker.cpp; sourceTree = "<group>"; };
 		A00000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = file; path = Practice.mp4; sourceTree = "<group>"; };
+		A00000000000000000000023 = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/F.m4a; sourceTree = "<group>"; };
+		A00000000000000000000022 = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/E.m4a; sourceTree = "<group>"; };
+		A00000000000000000000021 = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/D.m4a; sourceTree = "<group>"; };
+		A00000000000000000000020 = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/C.m4a; sourceTree = "<group>"; };
+		A00000000000000000000019 = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/B.m4a; sourceTree = "<group>"; };
+		A00000000000000000000018 = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/A.m4a; sourceTree = "<group>"; };
 		A0000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A0000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A0000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Bridge.h; sourceTree = "<group>"; };
@@ -66,6 +84,9 @@
 				A00000000000000000000002,
 				A00000000000000000000003,
 				A00000000000000000000004,
+				A00000000000000000000015,
+				A00000000000000000000017,
+				A00000000000000000000016,
 				A00000000000000000000005,
 				A00000000000000000000006,
 				A00000000000000000000007,
@@ -83,7 +104,7 @@
 		};
 		C00000000000000000000004 = {
 			isa = PBXGroup;
-			children = (A00000000000000000000009, A0000000000000000000000A, A0000000000000000000000B, );
+			children = (A00000000000000000000009, A0000000000000000000000A, A0000000000000000000000B, A00000000000000000000018, A00000000000000000000019, A00000000000000000000020, A00000000000000000000021, A00000000000000000000022, A00000000000000000000023, );
 			path = Resources;
 			sourceTree = "<group>";
 		};
@@ -144,6 +165,9 @@
 				B00000000000000000000002,
 				B00000000000000000000003,
 				B00000000000000000000004,
+				B00000000000000000000015,
+				B00000000000000000000017,
+				B00000000000000000000016,
 				B00000000000000000000005,
 				B00000000000000000000006,
 				B00000000000000000000007,
@@ -162,6 +186,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				B00000000000000000000009,
+				B00000000000000000000023,
+				B00000000000000000000022,
+				B00000000000000000000021,
+				B00000000000000000000020,
+				B00000000000000000000019,
+				B00000000000000000000018,
 				B0000000000000000000000A,
 				B0000000000000000000000B,
 				B00000000000000000000010,
