@@ -35,38 +35,21 @@ def choose(title,tag):
    tap((a+c)//2,(b+d)//2,1)
    return True
  return False
-tap(55,700,4);shot('cam')
-tap(180,705,3);shot("recording")
-tap(180,705,3);shot("recorded")
-tap(310,705,9);shot("camresult")
-start()
-sh("pm clear "+pkg)
-start()
-def pick(path,tag):
- uri=sh("content insert --uri content://media/external/video/media --bind _display_name:s:"+tag+".mp4 --bind mime_type:s:video/mp4 --bind relative_path:s:Movies/ --bind is_pending:i:1")
- print(uri)
- row=sh("content query --uri content://media/external/video/media --projection _id:_display_name")
- print(row)
- idx=re.findall(r'_id=(\d+), _display_name='+tag,row)
- if idx:
-  addr="content://media/external/video/media/"+idx[0]
-  subprocess.run(['adb','shell','content write --uri '+addr],input=Path(path).read_bytes(),check=True)
-  sh("content update --uri "+addr+" --bind is_pending:i:0")
- else:
-  adb('push',path,'/sdcard/Movies/'+tag+'.mp4')
-  sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/"+tag+".mp4")
- time.sleep(5)
- print(sh('content query --uri content://media/external/video/media --projection _id:_display_name:_size:duration'))
- tap(137,700,3)
- shot(tag+"picker")
- choose(tag,tag+"recent")
- time.sleep(2)
- if 'documentsui' in sh('dumpsys window | grep mCurrentFocus'):
-  tap(78,392,2)
- if 'documentsui' in sh('dumpsys window | grep mCurrentFocus'):
-  tap(78,350,2)
- time.sleep(9);shot(tag+"result")
-pick('viewer/straight.mp4','shot01')
+print(adb("install","fixture/fixture.apk"))
+for p in ['com.google.android.documentsui','com.android.documentsui','com.android.camera2','com.google.android.GoogleCamera','com.google.android.apps.photos']:
+ print(sh('pm disable-user --user 0 '+p+' || true'))
+def provide(name,cam=False):
+ print(sh('echo '+name+' | run-as qa.field tee files_name'))
+ sh('run-as qa.field mkdir -p files; run-as qa.field cp files_name files/name')
+ print(sh("run-as qa.field cat files/name"))
+ tap(55 if cam else 137,700,2)
+ shot(name+'launch'+str(cam))
+ if 'Resolver' in sh("dumpsys window | grep mCurrentFocus"):
+  choose('Fixture','resolver'+name)
+  choose('Just once','once'+name)
+ time.sleep(11)
+ shot(name+'result'+str(cam))
+provide('shot')
 tap(305,700);shot("saved")
 tap(100,720,10);shot("replayed")
 start()
@@ -75,8 +58,7 @@ tap(320,722);shot("confirm")
 tap(190,438);shot("keep")
 start()
 tap(305,700);tap(320,722);tap(257,438);shot("afterdelete")
-start()
 for name in ['landscape','longclip','repeat']:
- if Path('/tmp/'+name+'.mp4').exists():pick('/tmp/'+name+'.mp4',name)
- start()
-(out/"runtime.log").write_text(sh("logcat -d -v brief | grep -Ei 'flutter|fairway|AndroidRuntime|MediaCodec|ExoPlayer|FATAL EXCEPTION|documentsui|picker|FileUri|Permission Denial'"))
+ start();provide(name)
+start();provide('shot',True)
+(out/"runtime.log").write_text(sh("logcat -d -v brief | grep -Ei 'flutter|fairway|AndroidRuntime|MediaCodec|ExoPlayer|FATAL EXCEPTION|FieldQA|qa.field|picker|FileUri|Permission Denial'"))

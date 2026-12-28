@@ -24,6 +24,7 @@ jobs:
           ffmpeg -loglevel error -f lavfi -i color=size=640x360:duration=1 -c:v libx264 /tmp/landscape.mp4 || true
           ffmpeg -loglevel error -f lavfi -i color=size=360x640:duration=61:rate=2 -c:v libx264 /tmp/longclip.mp4 || true
           ffmpeg -loglevel error -stream_loop 2 -i viewer/straight.mp4 -c copy /tmp/repeat.mp4 || true
+          bash fixture.sh
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
