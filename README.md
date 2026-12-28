@@ -1,5 +1,7 @@
 # 球道筆記 · Golf Training
 
+[Android 練習版安裝與實測](mobile/README.md) · [下載建置產物](https://github.com/jaylooloomi/golf-training/actions/workflows/android.yml)
+
 一支固定在球後方的 iPhone，從影片追蹤白球離開球座後的路線。專案包含 iOS 測試版、可重播的合成練習場、逐格評分工具和六個互動範例。
 
 **目前進度**　沙盒 1,000 段批次測試及最後 30 段獨立驗收均通過。第 28 段起飛時漏追一格。真實球場與彈道儀對照測試尚未完成。[驗收報告](reports/README.md) · [開發計畫](plan.md) · [iPhone 建置](ios/README.md)
