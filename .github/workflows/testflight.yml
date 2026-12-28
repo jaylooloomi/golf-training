@@ -14,12 +14,17 @@ concurrency:
 jobs:
   verify:
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Select installed stable Xcode 26
+        run: |
+          app=$(ls -d /Applications/Xcode_26*.app | grep -E '/Xcode_26(\.[0-9]+)*\.app$' | sort -V | tail -1)
+          test -n "$app"
+          echo "DEVELOPER_DIR=$app/Contents/Developer" >> "$GITHUB_ENV"
       - name: Verify unsigned device Release build
         run: |
           xcodebuild -version
@@ -29,13 +34,18 @@ jobs:
   publish:
     needs: verify
     if: inputs.upload && github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 40
     environment: testflight
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Select installed stable Xcode 26
+        run: |
+          app=$(ls -d /Applications/Xcode_26*.app | grep -E '/Xcode_26(\.[0-9]+)*\.app$' | sort -V | tail -1)
+          test -n "$app"
+          echo "DEVELOPER_DIR=$app/Contents/Developer" >> "$GITHUB_ENV"
       - name: Sign archive and deliver to Apple
         env:
           TEAM_ID: ${{ vars.TEAM_ID }}
