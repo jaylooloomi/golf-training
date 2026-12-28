@@ -13,7 +13,7 @@ def shot(name):
  print(name,flush=True)
  (out/(name+".png")).write_bytes(adb("exec-out","screencap","-p"))
 def start():
- sh("am force-stop "+pkg)
+ sh('input keyevent 3; am force-stop '+pkg)
  print(sh("am start -W -n "+pkg+"/.MainActivity"))
  time.sleep(3)
 def back():
@@ -24,18 +24,53 @@ time.sleep(2)
 (out/"install.txt").write_bytes(adb("install","-r","app-release.apk"))
 sh("logcat -c")
 start()
-import array,math
-sh('input keyevent 24 24 24 24 24; sleep 4')
-for i in [0,1,2,3,4,5,6,0]:
- name='baseline' if i==0 and not (out/'baseline.txt').exists() else f'mode{i}'
- if name!='baseline':
-  tap(274,60);tap(250,48+48*i,2)
- shot(name)
- proc=subprocess.Popen(['parec','-d','fieldqa.monitor','--format=s16le','--rate=16000','--channels=1','--raw'],stdout=subprocess.PIPE)
- payload=proc.stdout.read(64000)
- proc.terminate()
- samples=array.array('h',payload)
- rms=math.sqrt(sum(x*x for x in samples)/len(samples))
- with (out/'levels.log').open('a') as f:print(name,rms,max(samples),file=f)
- (out/(name+'.txt')).write_text(sh('dumpsys media.player; dumpsys audio | grep AudioPlaybackConfiguration'))
-(out/'audio.log').write_text(sh("logcat -d -v brief | grep -Ei 'flutter|MediaPlayer|audiotrack|AudioFlinger|MediaFocus|FATAL EXCEPTION'"))
+import re,xml.etree.ElementTree as ET
+def choose(title,tag):
+ xml=sh('uiautomator dump /sdcard/p.xml >/dev/null; cat /sdcard/p.xml')
+ (out/(tag+'.xml')).write_text(xml)
+ if '<?xml' not in xml:return False
+ for e in ET.fromstring(xml[xml.index('<?xml'):]).iter('node'):
+  if title.lower() in e.get('text','').lower():
+   a,b,c,d=map(int,re.findall(r'\d+',e.get('bounds')))
+   tap((a+c)//2,(b+d)//2,1)
+   return True
+ return False
+tap(320,60);tap(284,208);shot('kr')
+start()
+tap(180,645,14);shot("ended")
+tap(140,646,.2);shot("scrub")
+tap(39,646,.3);shot("resumed")
+tap(39,646,.15);shot("paused")
+time.sleep(1);shot('still')
+start()
+def pick(path,tag):
+ name=tag+'.mp4'
+ adb("push",path,"/sdcard/Download/"+name)
+ sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/"+name)
+ time.sleep(2)
+ tap(137,700,2)
+ shot(tag+"picker")
+ if not choose(tag,tag+'recent'):
+  tap(25,48)
+  choose("Downloads",tag+"drawer")
+  shot(tag+"files")
+  if not choose(tag,tag+"downloads"):tap(85,320)
+ time.sleep(13);shot(tag+"result")
+pick('viewer/straight.mp4','golfshot')
+tap(305,700);shot("saved")
+tap(100,720,12);shot("replayed")
+start()
+tap(305,700);shot("persisted")
+tap(320,722);shot("confirm")
+tap(190,438);shot("keep")
+start()
+tap(305,700);tap(320,722);tap(257,438);shot("afterdelete")
+start()
+tap(55,700,3);tap(180,705,3);shot("recording")
+tap(180,705,2);shot("recorded")
+tap(308,705,12);shot("camresult")
+start()
+for name in ['landscape','longclip','repeat']:
+ if Path('/tmp/'+name+'.mp4').exists():pick('/tmp/'+name+'.mp4',name)
+ start()
+(out/"runtime.log").write_text(sh("logcat -d -v brief | grep -Ei 'flutter|fairway|AndroidRuntime|MediaCodec|ExoPlayer|FATAL EXCEPTION'"))
