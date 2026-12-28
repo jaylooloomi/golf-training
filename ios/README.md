@@ -52,6 +52,14 @@ swiftc -typecheck -import-objc-header ios/GolfTraining/Bridge.h \
 
 在 Mac 上可執行 `make check-swift check-apple`，測試設定與儲存邏輯，並透過 AVFoundation 讀取六段內建影片，以沙盒真值評分。
 
+在 Xcode 選擇 iPhone 模擬器後按 ⌘U，可在 App 裡執行 `GolfTrainingTests`。GitHub Actions 也會在更新 iOS 程式或測試素材時執行這組測試。
+
+- 逐段分析六段影片，核對球心及擊球時間，重讀並刪除測試紀錄，確認空揮不留紀錄。只有 XCTest 套件會載入 `viewer/data.js` 的答案。
+- 讀取五首配樂及環境音，檢查解碼長度與音量峰值。
+- 匯入損壞的影片，確認 App 回報錯誤、清除暫存且不新增紀錄。
+
+這組測試呼叫 App 的分析和儲存程式。畫面操作、喇叭輸出及相機仍需另外驗收。
+
 實機驗收仍需逐項記錄機型、OS、設定及結果。
 
 - [ ] 試聽五首曲目與環境音，確認靜音開關、音量記憶、來電、切換背景、拍攝暫停與匯出原音。

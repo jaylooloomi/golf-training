@@ -1,6 +1,9 @@
 // Run from the repository root on macOS. Use the production video importer
 // and compare against the independent in-frame centres of the six demo films.
 import Foundation
+#if os(iOS)
+@testable import GolfTraining
+#endif
 
 struct ReferenceClip: Decodable {
     struct Truth: Decodable {
@@ -35,18 +38,26 @@ struct ReferenceClip: Decodable {
     }
 }
 
-@main
-enum AppleReplay {
-    static func main() async throws {
-        let base = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        let viewer = base.appendingPathComponent("viewer")
-        let data = try String(contentsOf: viewer.appendingPathComponent("data.js"), encoding: .utf8)
+extension ReferenceClip {
+    static func load(_ file: URL) throws -> [Self] {
+        let data = try String(contentsOf: file, encoding: .utf8)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let prefix = "window.CASES="
         guard data.hasPrefix(prefix), data.hasSuffix(";") else { throw PracticeError.noVideo }
         let json = Data(data.dropFirst(prefix.count).dropLast().utf8)
         let clips = try JSONDecoder().decode([ReferenceClip].self, from: json)
         guard clips.count == 6 else { throw PracticeError.noVideo }
+        return clips
+    }
+}
+
+#if !os(iOS)
+@main
+enum AppleReplay {
+    static func main() async throws {
+        let base = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        let viewer = base.appendingPathComponent("viewer")
+        let clips = try ReferenceClip.load(viewer.appendingPathComponent("data.js"))
         for clip in clips {
             #if canImport(AVFoundation)
             let url = clip.video == "straight.mp4" ? base.appendingPathComponent("ios/Resources/Practice.mp4")
@@ -64,3 +75,4 @@ enum AppleReplay {
         }
     }
 }
+#endif

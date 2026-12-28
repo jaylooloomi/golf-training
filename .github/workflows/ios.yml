@@ -2,16 +2,16 @@ name: iOS build
 on:
   push:
     branches: [main]
-    paths: ['ios/**', 'tracking/**', 'viewer/*.mp4', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'tracking/**', 'viewer/*.mp4', 'viewer/data.js', 'Makefile', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   simulator:
     runs-on: macos-15-intel
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build Swift and C++ for iOS Simulator
@@ -22,3 +22,13 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build
       - name: Check storage, recording and AVFoundation playback
         run: make check-swift check-apple
+      - name: Test the app on an iPhone simulator
+        run: |
+          project=(-project ios/GolfTraining.xcodeproj -scheme GolfTraining)
+          destinations=$(xcodebuild "${project[@]}" -showdestinations)
+          echo "$destinations"
+          phone=$(echo "$destinations" | sed -nE '/platform:iOS Simulator,.*name:iPhone/ s/.*id:([0-9A-Fa-f-]{36}),.*/\1/p' | sed -n '1p')
+          test -n "$phone"
+          xcrun simctl bootstatus "$phone" -b
+          xcodebuild "${project[@]}" -configuration Debug -destination "platform=iOS Simulator,id=$phone" \
+            -parallel-testing-enabled NO -only-testing:GolfTrainingTests test

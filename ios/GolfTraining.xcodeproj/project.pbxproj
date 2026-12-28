@@ -31,6 +31,9 @@
 		B00000000000000000000012 /* occlusion.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012; };
 		B00000000000000000000013 /* clutter.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013; };
 		B00000000000000000000014 /* empty.mp4 */ = {isa = PBXBuildFile; fileRef = A00000000000000000000014; };
+		B00000000000000000000030 /* HostedTests.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000030; };
+		B00000000000000000000031 /* Check.swift */ = {isa = PBXBuildFile; fileRef = A00000000000000000000031; };
+		B00000000000000000000032 /* data.js */ = {isa = PBXBuildFile; fileRef = A00000000000000000000032; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -63,6 +66,10 @@
 		A00000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = file; path = occlusion.mp4; sourceTree = "<group>"; };
 		A00000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = file; path = clutter.mp4; sourceTree = "<group>"; };
 		A00000000000000000000014 = {isa = PBXFileReference; lastKnownFileType = file; path = empty.mp4; sourceTree = "<group>"; };
+		A00000000000000000000030 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/HostedTests.swift; sourceTree = "<group>"; };
+		A00000000000000000000031 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/AppleReplay/Check.swift; sourceTree = "<group>"; };
+		A00000000000000000000032 = {isa = PBXFileReference; lastKnownFileType = text; path = ../viewer/data.js; sourceTree = "<group>"; };
+		A00000000000000000000033 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GolfTrainingTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -73,6 +80,7 @@
 				C00000000000000000000003 /* tracking */,
 				C00000000000000000000004 /* Resources */,
 				C00000000000000000000006 /* Sandbox films */,
+				C00000000000000000000030 /* Tests */,
 				C00000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -110,7 +118,7 @@
 		};
 		C00000000000000000000005 = {
 			isa = PBXGroup;
-			children = (A0000000000000000000000F, );
+			children = (A0000000000000000000000F, A00000000000000000000033, );
 			name = Products;
 			sourceTree = "<group>";
 		};
@@ -126,11 +134,21 @@
 			path = ../viewer;
 			sourceTree = "<group>";
 		};
+		C00000000000000000000030 = {
+			isa = PBXGroup;
+			children = (A00000000000000000000030, A00000000000000000000031, A00000000000000000000032, );
+			name = Tests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 		D00000000000000000000001 = {
 			isa = PBXProject;
-			attributes = { LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; };
+			attributes = { LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D00000000000000000000030 = { TestTargetID = D00000000000000000000002; };
+				};
+			};
 			buildConfigurationList = F00000000000000000000001;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = "zh-Hant";
@@ -140,7 +158,7 @@
 			productRefGroup = C00000000000000000000005;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (D00000000000000000000002, );
+			targets = (D00000000000000000000002, D00000000000000000000030, );
 		};
 		D00000000000000000000002 = {
 			isa = PBXNativeTarget;
@@ -201,6 +219,54 @@
 				B00000000000000000000014,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		D00000000000000000000030 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F00000000000000000000030;
+			buildPhases = (D00000000000000000000031, D00000000000000000000032, D00000000000000000000033, );
+			buildRules = ();
+			dependencies = (D00000000000000000000034, );
+			name = GolfTrainingTests;
+			productName = GolfTrainingTests;
+			productReference = A00000000000000000000033;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D00000000000000000000031 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (B00000000000000000000030, B00000000000000000000031, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D00000000000000000000032 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D00000000000000000000033 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (B00000000000000000000032, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D00000000000000000000034 = {
+			isa = PBXTargetDependency;
+			target = D00000000000000000000002;
+			targetProxy = D00000000000000000000035;
+		};
+		D00000000000000000000035 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D00000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = D00000000000000000000002;
+			remoteInfo = GolfTraining;
+		};
+		F00000000000000000000030 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E00000000000000000000030, E00000000000000000000031, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 
 /* Begin XCBuildConfiguration section */
@@ -274,6 +340,36 @@
 				SWIFT_OBJC_BRIDGING_HEADER = GolfTraining/Bridge.h;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E00000000000000000000030 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jaylooloomi.GolfTrainingTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GolfTraining.app/GolfTraining";
+			};
+			name = Debug;
+		};
+		E00000000000000000000031 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jaylooloomi.GolfTrainingTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GolfTraining.app/GolfTraining";
 			};
 			name = Release;
 		};
