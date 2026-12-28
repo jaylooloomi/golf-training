@@ -75,6 +75,8 @@ for pos,label in [(722,'files'),(668,'gallery')]:
   time.sleep(1)
   shot(label+'long')
   choose("Open",label+"open")
- time.sleep(12);shot(label+'import')
+ for delay in [10,20,30]:
+  time.sleep(delay);shot(label+"import"+str(delay))
+ (out/(label+"codec.log")).write_text(sh("logcat -d -v brief | grep -Ei 'flutter|MediaCodec|CCodec|VideoDecoder|PlaybackException|ANR in|FATAL EXCEPTION'"))
  (out/(label+'.log')).write_text(sh("logcat -d -v brief |grep -Ei 'documen|fairway|FATAL EXCEPTION|FairwayTest|FileUtils|SecurityException|picker|downloadprovider|Permission Denial'"))
  if picker():back()
