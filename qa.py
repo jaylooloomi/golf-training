@@ -25,7 +25,7 @@ time.sleep(2)
 sh("logcat -c")
 start()
 import array,math
-sh('media volume --stream 3 --set 12')
+sh('input keyevent 24 24 24 24 24; sleep 4')
 for i in [0,1,2,3,4,5,6,0]:
  name='baseline' if i==0 and not (out/'baseline.txt').exists() else f'mode{i}'
  if name!='baseline':
