@@ -20,6 +20,10 @@ jobs:
           echo "aa09b48efc429da50ae8628c1755e384a4ab7a4e6e9d5026f54985a07a02f627  app-release.apk" | sha256sum -c -
           sudo chmod 666 /dev/kvm
           mkdir evidence
+          sudo apt-get update -qq && sudo apt-get install -y ffmpeg || true
+          ffmpeg -loglevel error -f lavfi -i color=size=640x360:duration=1 -c:v libx264 /tmp/landscape.mp4 || true
+          ffmpeg -loglevel error -f lavfi -i color=size=360x640:duration=61:rate=2 -c:v libx264 /tmp/longclip.mp4 || true
+          ffmpeg -loglevel error -stream_loop 2 -i viewer/straight.mp4 -c copy /tmp/repeat.mp4 || true
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
