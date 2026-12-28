@@ -62,9 +62,11 @@ struct CameraView: View {
             if value == .background { camera.interrupt() }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVCaptureSession.wasInterruptedNotification,
-                                                        object: camera.session)) { _ in camera.interrupt() }
+                                                        object: camera.session)
+            .receive(on: DispatchQueue.main)) { _ in camera.interrupt() }
         .onReceive(NotificationCenter.default.publisher(for: AVCaptureSession.runtimeErrorNotification,
-                                                        object: camera.session)) { _ in camera.interrupt() }
+                                                        object: camera.session)
+            .receive(on: DispatchQueue.main)) { _ in camera.interrupt() }
     }
 
     private func restart(_ rate: Int) {

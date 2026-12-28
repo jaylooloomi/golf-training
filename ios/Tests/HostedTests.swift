@@ -69,8 +69,7 @@ final class HostedTests: XCTestCase {
                 for i in 0..<Int(buffer.frameLength) { peak = max(peak, abs(samples[i])) }
                 decoded += AVAudioFramePosition(buffer.frameLength)
             }
-            // AAC can have a partial packet of padding at the end.
-            XCTAssertEqual(decoded, source.length, accuracy: 1024, key)
+            XCTAssertEqual(decoded, source.length, key)
             XCTAssertEqual(Double(decoded) / source.processingFormat.sampleRate,
                            player.duration, accuracy: 0.1, key)
             XCTAssertGreaterThan(peak, 0.01, key)
@@ -95,5 +94,82 @@ final class HostedTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
         let reopened = Library()
         XCTAssertEqual(Set(reopened.shots.map(\.id)), before)
+    }
+
+    @MainActor
+    func testDeniedAccessDoesNotStartCamera() async {
+        let engine = TestRecorder()
+        let camera = Camera(engine: engine) { false }
+        await camera.start(Library(), limit: 120)
+        XCTAssertEqual(camera.failure, .denied)
+        XCTAssertNil(engine.send)
+    }
+
+    @MainActor
+    func testDelayedExportCannotInterruptRestart() async throws {
+        let engine = TestRecorder()
+        let library = Library()
+        let camera = Camera(engine: engine) { true }
+        await camera.start(library, limit: 120)
+        let old = try XCTUnwrap(engine.send)
+        old(.ready(120))
+        old(.saving(UUID()))
+        camera.interrupt()
+        XCTAssertEqual(camera.failure, .interrupted)
+        XCTAssertEqual(engine.stops, 1)
+
+        await camera.start(library, limit: 60)
+        let current = try XCTUnwrap(engine.send)
+        current(.ready(60))
+        current(.detected)
+        old(.ready(120))
+        old(.exportFailed("previous export"))
+        old(.failed(.encoding))
+        XCTAssertEqual(library.error, "previous export")
+        XCTAssertNil(camera.failure)
+        XCTAssertEqual(camera.status, "已偵測擊球")
+        XCTAssertEqual(camera.rate, 60)
+        XCTAssertEqual(engine.stops, 1)
+
+        current(.exportFailed("current export"))
+        XCTAssertEqual(library.error, "current export")
+        XCTAssertEqual(camera.failure, .interrupted)
+        XCTAssertEqual(engine.stops, 2)
+    }
+
+    @MainActor
+    func testCompletedShotSurvivesCameraClose() async throws {
+        let engine = TestRecorder()
+        let library = Library()
+        let camera = Camera(engine: engine) { true }
+        await camera.start(library, limit: 60)
+        let send = try XCTUnwrap(engine.send)
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "Practice", withExtension: "mp4"))
+        let movie = try PickerMovie.copyMovie(url)
+        defer { try? FileManager.default.removeItem(at: movie) }
+        let shot = try await Analyzer.scan(movie, club: "D", source: .camera)
+        let key = UUID()
+        send(.saving(key))
+        camera.stop()
+        send(.exported(key, shot, movie))
+        let saved = try XCTUnwrap(library.shots.first { $0.id == shot.id })
+        defer { library.delete(saved) }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: saved.video.path))
+        XCTAssertNil(library.error)
+        XCTAssertEqual(camera.count, 0)
+    }
+}
+
+/// Controls event order without requesting hardware access from the simulator.
+private final class TestRecorder: CaptureEngine {
+    let session = AVCaptureSession()
+    var send: CaptureHandler?
+    var stops = 0
+    func start(club: String, limit: Int, send: @escaping CaptureHandler) {
+        self.send = send
+    }
+    func stop() {
+        stops += 1
+        send = nil
     }
 }

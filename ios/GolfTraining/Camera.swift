@@ -60,9 +60,110 @@ private enum ClipExporter {
     }
 }
 
-/// The session, detector and ring are confined to a single queue. Keeping compressed
-/// keyframe groups avoids pinning camera-owned buffers between swings.
-final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, ObservableObject {
+enum CaptureEvent: Sendable {
+    case ready(Int), detected, saving(UUID)
+    case exported(UUID, Shot, URL), exportFailed(String)
+    case failed(PracticeError)
+}
+
+typealias CaptureHandler = @MainActor @Sendable (CaptureEvent) -> Void
+
+protocol CaptureEngine: AnyObject {
+    var session: AVCaptureSession { get }
+    func start(club: String, limit: Int, send: @escaping CaptureHandler)
+    func stop()
+}
+
+/// All view state and library mutations stay on the main actor. Each start
+/// receives a fresh ID, even while camera permission is still pending.
+@MainActor
+final class Camera: ObservableObject {
+    private let engine: any CaptureEngine
+    private let requestAccess: () async -> Bool
+    private var attempt: UUID?
+    private var pendingExport: UUID?
+    var session: AVCaptureSession { engine.session }
+    @Published private(set) var status = "啟動相機"
+    @Published private(set) var rate = 0
+    @Published private(set) var count = 0
+    @Published private(set) var failure: PracticeError?
+
+    convenience init() {
+        self.init(engine: Recorder()) { await AVCaptureDevice.requestAccess(for: .video) }
+    }
+
+    init(engine: any CaptureEngine, requestAccess: @escaping () async -> Bool) {
+        self.engine = engine
+        self.requestAccess = requestAccess
+    }
+
+    func start(_ library: Library, limit: Int) async {
+        guard attempt == nil else { return }
+        let id = UUID()
+        attempt = id
+        pendingExport = nil
+        rate = 0
+        failure = nil
+        status = "啟動相機"
+        let allowed = await requestAccess()
+        guard attempt == id else { return }
+        guard !Task.isCancelled else { attempt = nil; return }
+        guard allowed else { attempt = nil; failure = .denied; return }
+        engine.start(club: library.club, limit: limit) { [weak self] event in
+            // Finish saving a completed shot even if its camera view closed.
+            // A delayed failure must never stop a later recording.
+            let current = self?.attempt == id ? self : nil
+            switch event {
+            case .ready(let fps):
+                current?.rate = fps
+                current?.status = "等待擊球"
+            case .detected:
+                current?.pendingExport = nil
+                current?.status = "已偵測擊球"
+            case .saving(let key):
+                current?.pendingExport = key
+                current?.status = "儲存中"
+            case .failed(let reason):
+                current?.attempt = nil
+                current?.failure = reason
+            case .exported(let key, let shot, let url):
+                do {
+                    try library.save(shot, movie: url)
+                } catch {
+                    try? FileManager.default.removeItem(at: url)
+                    library.error = error.localizedDescription
+                    current?.interrupt()
+                    return
+                }
+                guard let current else { return }
+                current.count += 1
+                if current.pendingExport == key {
+                    current.pendingExport = nil
+                    current.status = "等待擊球"
+                }
+            case .exportFailed(let message):
+                library.error = message
+                current?.interrupt()
+            }
+        }
+    }
+
+    func stop() {
+        attempt = nil
+        pendingExport = nil
+        engine.stop()
+    }
+
+    func interrupt() {
+        guard attempt != nil else { return }
+        stop()
+        failure = .interrupted
+    }
+}
+
+/// The detector, capture session configuration and ring run on one serial
+/// queue. Only immutable events cross to the main actor.
+private final class Recorder: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, CaptureEngine {
     let session = AVCaptureSession()
     private let queue = DispatchQueue(label: "practice.camera", qos: .userInitiated)
     private let exporter = DispatchQueue(label: "practice.export", qos: .userInitiated)
@@ -72,53 +173,36 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Obse
     private var ring = RollingVideo<EncodedFrame>()
     private var generation = UUID()
     private var fps = 0
-    private var active = false
     private var club = ""
-    private var library: Library?
-    @Published private(set) var status = "啟動相機"
-    @Published private(set) var rate = 0
-    @Published private(set) var count = 0
-    @Published private(set) var failure: PracticeError?
+    private var handler: CaptureHandler?
 
-    @MainActor
-    func start(_ library: Library, limit: Int) async {
-        rate = 0
-        failure = nil
-        status = "啟動相機"
-        let allowed = await AVCaptureDevice.requestAccess(for: .video)
-        guard !Task.isCancelled else { return }
-        guard allowed else { failure = .denied; return }
-        let club = library.club
+    func start(club: String, limit: Int, send: @escaping CaptureHandler) {
         queue.async {
-            guard !self.active else { return }
-            self.active = true
+            guard self.handler == nil else { return }
+            self.handler = send
             self.club = club
-            self.library = library
             do {
                 try Storage.prepare()
                 try self.configure(limit: limit)
                 self.session.startRunning()
                 guard self.session.isRunning else { throw PracticeError.camera }
                 let rate = self.fps
-                DispatchQueue.main.async {
-                    self.rate = rate
-                    self.status = "等待擊球"
-                }
+                DispatchQueue.main.async { send(.ready(rate)) }
             } catch { self.fail(error as? PracticeError ?? .camera) }
         }
     }
 
     func stop() { queue.async { self.reset() } }
-    func interrupt() {
-        queue.async { if self.active { self.fail(.interrupted) } }
-    }
+
     private func fail(_ reason: PracticeError) {
+        let send = handler
         reset()
-        DispatchQueue.main.async { self.failure = reason }
+        DispatchQueue.main.async { send?(.failed(reason)) }
     }
 
     private func reset() {
-        active = false
+        dispatchPrecondition(condition: .onQueue(queue))
+        handler = nil
         generation = UUID()
         session.stopRunning()
         output.setSampleBufferDelegate(nil, queue: nil)
@@ -126,7 +210,6 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Obse
         encoder = nil
         tracker = nil
         ring = RollingVideo<EncodedFrame>()
-        library = nil
     }
 
     private func configure(limit: Int) throws {
@@ -194,7 +277,7 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Obse
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
                        from connection: AVCaptureConnection) {
-        guard active, let image = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        guard handler != nil, let image = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         switch ProcessInfo.processInfo.thermalState {
         case .serious, .critical: fail(.hot); return
         default: break
@@ -213,7 +296,7 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Obse
                 frameProperties: nil, infoFlagsOut: nil) { [weak self] error, flags, buffer in
                 guard let self else { return }
                 self.queue.async {
-                    guard self.active, self.generation == token else { return }
+                    guard self.handler != nil, self.generation == token else { return }
                     guard error == noErr, !flags.contains(.frameDropped), let buffer else {
                         self.fail(.encoding)
                         return
@@ -226,35 +309,26 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Obse
     }
 
     private func accept(_ frame: EncodedFrame, hit: Bool) {
+        guard let send = handler else { return }
         let clip: (frames: [EncodedFrame], impact: Double)?
         do {
             let waiting = ring.impact == nil
             clip = try ring.append(frame, hit: hit, fps: fps)
             if waiting && ring.impact != nil {
-                DispatchQueue.main.async { self.status = "已偵測擊球" }
+                DispatchQueue.main.async { send(.detected) }
             }
         } catch { fail(.encoding); return }
-        guard let clip, let library else { return }
+        guard let clip else { return }
         let selected = club
-        DispatchQueue.main.async { self.status = "儲存中" }
+        let key = UUID()
+        DispatchQueue.main.async { send(.saving(key)) }
         exporter.async {
             do {
                 let (shot, url) = try ClipExporter.save(clip.frames, trigger: clip.impact, club: selected)
-                DispatchQueue.main.async {
-                    do {
-                        try library.save(shot, movie: url)
-                        self.count += 1
-                        // Another swing may already be in its post-roll.
-                        if self.status == "儲存中" { self.status = "等待擊球" }
-                    } catch {
-                        try? FileManager.default.removeItem(at: url)
-                        library.error = error.localizedDescription
-                        self.interrupt()
-                    }
-                }
+                DispatchQueue.main.async { send(.exported(key, shot, url)) }
             } catch {
-                DispatchQueue.main.async { library.error = error.localizedDescription }
-                self.interrupt()
+                let message = error.localizedDescription
+                DispatchQueue.main.async { send(.exportFailed(message)) }
             }
         }
     }
