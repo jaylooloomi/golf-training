@@ -17,7 +17,7 @@ public class Fixture extends Activity {
         while((n=in.read(block))>0)out.write(block,0,n);
       }
     } else {
-      target=Uri.parse("content://qa.field/"+name+".mp4);
+      target=Uri.parse("content://qa.field/"+name+".mp4");
     }
     result.setDataAndType(target,"video/mp4");
     result.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
