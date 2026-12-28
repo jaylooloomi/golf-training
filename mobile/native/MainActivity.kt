@@ -65,6 +65,7 @@ class MainActivity : FlutterActivity() {
             var first=-1L
             var stalls=0
             var hits=0
+            var frameNumber=0
             while(!Thread.currentThread().isInterrupted) {
                 if(!eof) {
                     val index=codec.dequeueInputBuffer(5000)
@@ -96,8 +97,9 @@ class MainActivity : FlutterActivity() {
                         require(us<=60000000)
                         val status=frame(handle,buffer.slice(),plane.rowStride,angle,full,us/1e6,xy)
                         require(status>=0)
+                        frameNumber++
                         if(status==2) require(++hits==1)
-                        if(status>0) points.add(listOf<Number>(us,xy[0].toDouble(),xy[1].toDouble()))
+                        if(status>0) points.add(listOf<Number>(us,xy[0].toDouble(),xy[1].toDouble(),frameNumber))
                     }
                 } finally { codec.releaseOutputBuffer(out,false) }
                 if(info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
