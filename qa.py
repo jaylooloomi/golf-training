@@ -36,7 +36,7 @@ def choose(title,tag):
    return True
  return False
 print(adb("install","fixture/fixture.apk"))
-for p in ['com.google.android.documentsui','com.android.documentsui','com.android.camera2','com.google.android.GoogleCamera','com.google.android.apps.photos']:
+for p in ['com.google.android.documentsui','com.android.documentsui','com.android.camera2','com.google.android.GoogleCamera','com.google.android.apps.photos','com.google.android.apps.docs']:
  print(sh('pm disable-user --user 0 '+p+' || true'))
 def provide(name,cam=False):
  print(sh('echo '+name+' | run-as qa.field tee files_name'))
@@ -54,11 +54,11 @@ tap(305,700);shot("saved")
 tap(100,720,10);shot("replayed")
 start()
 tap(305,700);shot("persisted")
-tap(320,722);shot("confirm")
+tap(316,722);shot("confirm")
 tap(190,438);shot("keep")
 start()
-tap(305,700);tap(320,722);tap(257,438);shot("afterdelete")
+tap(305,700);tap(316,722);tap(257,438);shot("afterdelete")
 for name in ['landscape','longclip','repeat']:
  start();provide(name)
 start();provide('shot',True)
-(out/"runtime.log").write_text(sh("logcat -d -v brief | grep -Ei 'flutter|fairway|AndroidRuntime|MediaCodec|ExoPlayer|FATAL EXCEPTION|FieldQA|qa.field|picker|FileUri|Permission Denial'"))
+(out/"runtime.log").write_text(sh("logcat -d -v brief | grep -Ei 'flutter|fairway|AndroidRuntime|MediaCodec|ExoPlayer|FATAL EXCEPTION|FileUtils|Exception|FieldQA|qa.field|picker|FileUri|Permission Denial'"))
