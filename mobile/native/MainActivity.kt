@@ -24,7 +24,7 @@ class MainActivity : FlutterActivity() {
                     val data=analyze(call.arguments as String)
                     runOnUiThread { result.success(data) }
                 } catch(e:Exception) {
-                    runOnUiThread { result.error("video",e.message,null) }
+                    runOnUiThread { result.error((e as? InvalidClip)?.reason ?: "video",e.message,null) }
                 }
             }
         }
@@ -33,6 +33,8 @@ class MainActivity : FlutterActivity() {
         worker.shutdownNow()
         super.onDestroy()
     }
+
+    private class InvalidClip(val reason:String):Exception(reason)
 
     private fun analyze(path:String):List<List<Number>> {
         val input=MediaExtractor()
@@ -46,11 +48,12 @@ class MainActivity : FlutterActivity() {
             }
             input.selectTrack(track)
             val format=input.getTrackFormat(track)
-            require(format.getLong(MediaFormat.KEY_DURATION)<=60000000L)
+            if(format.containsKey(MediaFormat.KEY_DURATION) && format.getLong(MediaFormat.KEY_DURATION)>60000000L) throw InvalidClip("length")
             val angle=if(format.containsKey(MediaFormat.KEY_ROTATION)) format.getInteger(MediaFormat.KEY_ROTATION) else 0
             require(angle in listOf(0,90,180,270))
             val w=format.getInteger(MediaFormat.KEY_WIDTH)
             val h=format.getInteger(MediaFormat.KEY_HEIGHT)
+            if((angle%180==0 && w>h) || (angle%180!=0 && h>w)) throw InvalidClip("portrait")
             handle=if(angle%180==0) openTrack(w,h) else openTrack(h,w)
             require(handle!=0L)
             format.setInteger(MediaFormat.KEY_ROTATION,0)
@@ -94,11 +97,11 @@ class MainActivity : FlutterActivity() {
                             fmt.getInteger(MediaFormat.KEY_COLOR_RANGE)==MediaFormat.COLOR_RANGE_FULL
                         if(first<0) first=info.presentationTimeUs
                         val us=info.presentationTimeUs-first
-                        require(us<=60000000)
+                        if(us>60000000) throw InvalidClip("length")
                         val status=frame(handle,buffer.slice(),plane.rowStride,angle,full,us/1e6,xy)
                         require(status>=0)
                         frameNumber++
-                        if(status==2) require(++hits==1)
+                        if(status==2 && ++hits>1) throw InvalidClip("multiple")
                         if(status>0) points.add(listOf<Number>(us,xy[0].toDouble(),xy[1].toDouble(),frameNumber))
                     }
                 } finally { codec.releaseOutputBuffer(out,false) }

@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'capture.dart';
+import 'package:file_selector/file_selector.dart' as files;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -52,6 +54,15 @@ const strings = [
     '取消',
     '實拍',
     '音訊無法播放',
+    '相簿',
+    '檔案',
+    '請選擇直式影片',
+    '影片超過 60 秒，請裁短後再匯入',
+    '偵測到多桿，請裁成單桿影片',
+    '無法讀取影片，請改用原始 SDR 影片',
+    '錄影失敗，請重試或匯入影片',
+    '請在設定中允許相機權限',
+    '空間不足或無法儲存影片',
   ],
   [
     'Record',
@@ -77,6 +88,15 @@ const strings = [
     'Cancel',
     'Practice',
     'Audio unavailable',
+    'Gallery',
+    'Files',
+    'Choose a portrait video',
+    'Trim the clip to 60 seconds or less',
+    'Multiple shots. Trim to one shot',
+    'Cannot read video. Try an SDR original',
+    'Camera failed. Retry or import a video',
+    'Allow camera access in Settings',
+    'Cannot save video. Check free space',
   ],
   [
     '撮影',
@@ -102,6 +122,15 @@ const strings = [
     '戻る',
     '練習',
     '音声エラー',
+    'アルバム',
+    'ファイル',
+    '縦向きの動画を選択してください',
+    '60 秒以内に切り取ってください',
+    '複数の打球を検出。一打に切り取ってください',
+    '元の SDR 動画をお試しください',
+    '撮影失敗。再試行または動画を読み込んでください',
+    '設定でカメラを許可してください',
+    '保存できません。空き容量を確認してください',
   ],
   [
     '촬영',
@@ -127,6 +156,15 @@ const strings = [
     '취소',
     '연습',
     '오디오 오류',
+    '앨범',
+    '파일',
+    '세로 영상을 선택하세요',
+    '60초 이하로 잘라 주세요',
+    '여러 타구가 감지됨. 한 타만 남겨 주세요',
+    '원본 SDR 영상을 사용하세요',
+    '촬영 실패. 다시 시도하거나 영상을 가져오세요',
+    '설정에서 카메라 권한을 허용하세요',
+    '저장 실패. 여유 공간을 확인하세요',
   ],
 ];
 typedef Sample = ({int us, int frame, Offset p});
@@ -136,6 +174,19 @@ List<Sample> parse(List data) => [
 ];
 bool connected(Sample a, Sample b) =>
     b.us > a.us && b.frame == a.frame + 1 && b.us - a.us <= 50000;
+
+int clipError(Object issue) {
+  if (issue is FileSystemException) return 31;
+  if (issue is PlatformException) {
+    return switch (issue.code) {
+      'portrait' => 25,
+      'length' => 26,
+      'multiple' => 27,
+      _ => 28,
+    };
+  }
+  return 28;
+}
 
 class Practice extends StatefulWidget {
   const Practice({super.key});
@@ -163,12 +214,25 @@ class _PracticeState extends State<Practice> {
     super.dispose();
   }
 
+  bool switching = false;
   Future<void> sound(int n) async {
+    if (switching) return;
+    switching = true;
     try {
       await player.stop();
       await ambient.stop();
       if (n != 0) {
-        for (final p in [ambient, if (n < 6) player]) {
+        for (final p in [if (n < 6) player, ambient]) {
+          // One audio focus owner for both tracks.
+          await p.setAudioContext(
+            AudioContext(
+              android: AudioContextAndroid(
+                audioFocus: p == ambient && n < 6
+                    ? AndroidAudioFocus.none
+                    : AndroidAudioFocus.gain,
+              ),
+            ),
+          );
           await p.setReleaseMode(ReleaseMode.loop);
           await p.play(
             AssetSource(p == ambient ? 'F.mp3' : '${'ABCDE'[n - 1]}.mp3'),
@@ -178,11 +242,54 @@ class _PracticeState extends State<Practice> {
       }
       if (mounted) setState(() => music = n);
     } catch (_) {
+      await Future.wait([player.stop(), ambient.stop()]);
+      if (mounted) setState(() => music = 0);
       if (mounted)
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(t(22))));
+    } finally {
+      switching = false;
     }
+  }
+
+  Future<XFile?> pick(ImageSource source) async {
+    if (source == ImageSource.camera) {
+      final path = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Capture(hint: t(8), failure: t(29), denied: t(30)),
+        ),
+      );
+      return path == null ? null : XFile(path);
+    }
+    final useFiles = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(t(23)),
+              onTap: () => Navigator.pop(ctx, false),
+            ),
+            ListTile(
+              leading: const Icon(Icons.folder_open),
+              title: Text(t(24)),
+              onTap: () => Navigator.pop(ctx, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (useFiles == null) return null;
+    if (!useFiles) return ImagePicker().pickVideo(source: ImageSource.gallery);
+    return files.openFile(
+      acceptedTypeGroups: const [
+        files.XTypeGroup(label: 'Video', mimeTypes: ['video/*']),
+      ],
+    );
   }
 
   Future<void> load({int? demo, File? saved, ImageSource? source}) async {
@@ -206,10 +313,7 @@ class _PracticeState extends State<Practice> {
       } else if (saved != null) {
         file = saved;
       } else {
-        final picked = await ImagePicker().pickVideo(
-          source: source!,
-          maxDuration: const Duration(seconds: 60),
-        );
+        final picked = await pick(source!);
         if (picked == null) return;
         file = File(
           '${(await folder).path}/${DateTime.now().millisecondsSinceEpoch}.mp4',
@@ -223,7 +327,10 @@ class _PracticeState extends State<Practice> {
       final samples = parse(rows!);
       await video?.dispose();
       video = null;
-      next = VideoPlayerController.file(file);
+      next = VideoPlayerController.file(
+        file,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
       await next.initialize();
       await next.setVolume(0);
       await next.setPlaybackSpeed(.25);
@@ -241,8 +348,12 @@ class _PracticeState extends State<Practice> {
       points = samples;
       label = demo == null ? 21 : 9 + demo;
       await video!.play();
-    } catch (_) {
-      error = 7;
+    } catch (issue) {
+      error = clipError(issue);
+      final old = video;
+      video = null;
+      points = [];
+      await old?.dispose();
     } finally {
       if (mounted) setState(() => busy = false);
       await next?.dispose();
@@ -429,7 +540,7 @@ class _PracticeState extends State<Practice> {
                             child: Padding(
                               padding: const EdgeInsets.all(32),
                               child: Text(
-                                t(8),
+                                error == null ? t(8) : t(error!),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 18,
@@ -455,8 +566,6 @@ class _PracticeState extends State<Practice> {
                   child: Text(
                     busy
                         ? t(4)
-                        : error != null
-                        ? t(error!)
                         : v == null
                         ? t(7)
                         : '${t(label)}  ·  ${points.isEmpty ? t(5) : "${points.length} ${t(6)}"}',
