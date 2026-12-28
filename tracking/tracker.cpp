@@ -47,7 +47,13 @@ struct GTTracker {
             const Byte* ref = background.data()+y*width;
             for (int x=l; x<r; ++x) {
                 int diff = address ? src[x]-165 : src[x]-ref[x];
-                row[x] = diff >= (address?15:14) && src[x]>=65 ? diff : 0;
+                // In glare a white ball may have fewer than 14 levels of
+                // headroom above the background. Only relax the contrast
+                // threshold after a confirmed launch, inside its motion gate.
+                int threshold = address ? 15 : 14;
+                if (phase == Phase::Flying)
+                    threshold = std::clamp((255 - ref[x]) / 4, 4, 14);
+                row[x] = diff >= threshold && src[x]>=65 ? diff : 0;
             }
         }
         for (int y=t; y<b; ++y) for (int x=l; x<r; ++x) {
@@ -155,9 +161,13 @@ struct GTTracker {
                     continue;
                 cost=std::abs(dx)/dy+.001*dy/scale-std::log(s.mass)*.35;
             } else {
-                if (s.y>ball.y+2*scale || s.mass<27) continue;
+                if (s.y>ball.y+2*scale) continue;
                 cost=std::hypot((s.x-px)/rx,(s.y-py)/ry);
                 if(cost>1) continue;
+                // Weak residuals must still have a bright peak and lie in
+                // the inner prediction ellipse. Never return a predicted
+                // position without image evidence.
+                if (s.mass < 27 && (s.peak < 225 || s.mass < 8 || cost > .55)) continue;
                 cost-=.04*std::log(s.mass);
             }
             if (cost<best) { best=cost; selected=s; }

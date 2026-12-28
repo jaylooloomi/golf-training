@@ -1,0 +1,302 @@
+[
+  {
+    "clip": "0001",
+    "frames": 108,
+    "observed": 76,
+    "max_error": 0.0,
+    "hits": [
+      0.26666666666666666
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0002",
+    "frames": 108,
+    "observed": 67,
+    "max_error": 0.0,
+    "hits": [
+      0.3416666666666667
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0003",
+    "frames": 108,
+    "observed": 76,
+    "max_error": 0.0,
+    "hits": [
+      0.26666666666666666
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0004",
+    "frames": 108,
+    "observed": 68,
+    "max_error": 0.0,
+    "hits": [
+      0.31666666666666665
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0005",
+    "frames": 108,
+    "observed": 68,
+    "max_error": 0.0,
+    "hits": [
+      0.3333333333333333
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0006",
+    "frames": 108,
+    "observed": 0,
+    "max_error": 0,
+    "hits": [],
+    "rotated": false
+  },
+  {
+    "clip": "0007",
+    "frames": 108,
+    "observed": 74,
+    "max_error": 0.0,
+    "hits": [
+      0.2833333333333333
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0008",
+    "frames": 108,
+    "observed": 79,
+    "max_error": 0.0,
+    "hits": [
+      0.24166666666666667
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0009",
+    "frames": 108,
+    "observed": 72,
+    "max_error": 0.0,
+    "hits": [
+      0.3
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0010",
+    "frames": 108,
+    "observed": 79,
+    "max_error": 0.0,
+    "hits": [
+      0.225
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0011",
+    "frames": 108,
+    "observed": 66,
+    "max_error": 0.0,
+    "hits": [
+      0.35
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0012",
+    "frames": 108,
+    "observed": 0,
+    "max_error": 0,
+    "hits": [],
+    "rotated": false
+  },
+  {
+    "clip": "0013",
+    "frames": 108,
+    "observed": 76,
+    "max_error": 0.0,
+    "hits": [
+      0.26666666666666666
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0014",
+    "frames": 108,
+    "observed": 77,
+    "max_error": 0.0,
+    "hits": [
+      0.25833333333333336
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0015",
+    "frames": 108,
+    "observed": 67,
+    "max_error": 0.0,
+    "hits": [
+      0.3416666666666667
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0016",
+    "frames": 108,
+    "observed": 65,
+    "max_error": 0.0,
+    "hits": [
+      0.35
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0017",
+    "frames": 108,
+    "observed": 79,
+    "max_error": 0.0,
+    "hits": [
+      0.24166666666666667
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0018",
+    "frames": 108,
+    "observed": 0,
+    "max_error": 0,
+    "hits": [],
+    "rotated": false
+  },
+  {
+    "clip": "0019",
+    "frames": 108,
+    "observed": 80,
+    "max_error": 0.0,
+    "hits": [
+      0.23333333333333334
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0020",
+    "frames": 108,
+    "observed": 69,
+    "max_error": 0.0,
+    "hits": [
+      0.325
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0021",
+    "frames": 108,
+    "observed": 73,
+    "max_error": 0.0,
+    "hits": [
+      0.2916666666666667
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0022",
+    "frames": 108,
+    "observed": 70,
+    "max_error": 0.0,
+    "hits": [
+      0.2833333333333333
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0023",
+    "frames": 108,
+    "observed": 73,
+    "max_error": 0.0,
+    "hits": [
+      0.2916666666666667
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0024",
+    "frames": 108,
+    "observed": 0,
+    "max_error": 0,
+    "hits": [],
+    "rotated": false
+  },
+  {
+    "clip": "0025",
+    "frames": 108,
+    "observed": 69,
+    "max_error": 0.0,
+    "hits": [
+      0.325
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0026",
+    "frames": 108,
+    "observed": 65,
+    "max_error": 0.0,
+    "hits": [
+      0.35833333333333334
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0027",
+    "frames": 108,
+    "observed": 75,
+    "max_error": 0.0,
+    "hits": [
+      0.275
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0028",
+    "frames": 108,
+    "observed": 68,
+    "max_error": 0.0,
+    "hits": [
+      0.325
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0029",
+    "frames": 108,
+    "observed": 71,
+    "max_error": 0.0,
+    "hits": [
+      0.30833333333333335
+    ],
+    "rotated": false
+  },
+  {
+    "clip": "0030",
+    "frames": 108,
+    "observed": 0,
+    "max_error": 0,
+    "hits": [],
+    "rotated": false
+  },
+  {
+    "clip": "0001",
+    "frames": 108,
+    "observed": 76,
+    "max_error": 0.0,
+    "hits": [
+      0.26666666666666666
+    ],
+    "rotated": true
+  }
+]

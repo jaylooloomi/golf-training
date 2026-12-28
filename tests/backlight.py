@@ -44,13 +44,14 @@ def backlit(frames, width, peak, center_x):
         yield np.rint(frame * gain + glow).astype(np.uint8)
 
 
-def run_case(row):
+def run_case(row, conditions=FIELDS):
     cv2.setNumThreads(1)
     w, fps = row['width'], row['fps']
     results = {}
     with TemporaryDirectory(dir=ROOT / 'runs') as tmp:
         film = Path(tmp) / 'input.mp4'
-        for name, (level, center_x) in FIELDS.items():
+        for name in conditions:
+            level, center_x = FIELDS[name]
             frames, truth = generate(row['seed'], row['scene'], w, fps, variant=row['variant'])
             encode(film, backlit(frames, w, level, center_x), w, fps)
             video_hash = digest(film)
@@ -82,17 +83,28 @@ def main():
     start, _ = SUITES['validation']
     reference = ROOT / 'runs' / f'validation-{start}' / 'report.json'
     baseline = json.loads(reference.read_text())
-    rows = baseline['cases'][:COUNT]
-    if baseline['suite'] != 'validation' or [r['seed'] for r in rows] != list(range(start, start+COUNT)):
-        raise ValueError('Expected the first 50 consecutive validation cases')
+    rows = baseline['cases']
+    if baseline['suite'] != 'validation' or [r['seed'] for r in rows] != list(range(start, start+200)):
+        raise ValueError('Expected the full validation set in original order')
     if any(digest(ROOT / src) != sha for src, sha in baseline['sources'].items()):
         raise ValueError('Regenerate validation after changes to sandbox or tracker')
     with ProcessPoolExecutor(3) as pool:
-        cases = list(pool.map(run_case, rows))
+        cases = list(pool.map(run_case, rows[:COUNT]))
+        # Additional paired shots are reported separately from the fixed 50.
+        extra = list(pool.map(run_case, rows[COUNT:], [('strong',)] * (len(rows) - COUNT)))
+    manifest = json.loads((ROOT / 'tests/fixtures/replay-hashes.json').read_text())
+    if {str(c['seed']): c['results']['strong']['video_sha256'] for c in cases} != manifest['strong']:
+        raise ValueError('Strong backlight films changed from the original 50')
     totals = {name: summarize(cases, name) for name in FIELDS}
+    extra_total = summarize(extra, 'strong')
     fields = {k: dict(peak=p, center_x=x) for k, (p, x) in FIELDS.items()}
-    save(ROOT / 'reports/backlight.json', dict(fields=fields, groups=totals, cases=cases))
-    print(json.dumps(totals, indent=2))
+    print(json.dumps(dict(groups=totals, additional_strong=extra_total), indent=2))
+    if any(group['passed'] != COUNT for group in totals.values()) or extra_total['passed'] != len(extra):
+        failures = [(c['seed'], name) for c in cases+extra for name, r in c['results'].items()
+                    if not r['passed']]
+        raise SystemExit(f'Backlight regression: {failures}')
+    save(ROOT / 'reports/backlight.json', dict(fields=fields, groups=totals, cases=cases,
+        additional_strong=dict(summary=extra_total, cases=extra)))
 
 
 if __name__ == '__main__':

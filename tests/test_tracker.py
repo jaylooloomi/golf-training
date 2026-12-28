@@ -10,6 +10,7 @@ import unittest
 import cv2
 import numpy as np
 
+from backlight import backlit, FIELDS
 from evaluation.encode import encode
 from evaluation.estimate import estimate
 from evaluation.predict import core, predict
@@ -29,6 +30,26 @@ class VideoTests(unittest.TestCase):
                 frames, truth = generate(seed, scene)
                 encode(self.movie, frames, 540, 60)
                 self.assertTrue(score(truth, predict(self.movie), 540)['passed'])
+
+    def test_small_white_ball_in_direct_glare(self):
+        for seed, scene in [(20000, 'straight'), (20028, 'occlusion'),
+                            (20048, 'clutter'), (20049, 'empty')]:
+            with self.subTest(seed=seed):
+                frames, truth = generate(seed, scene, variant=seed >= 20025)
+                encode(self.movie, backlit(frames, 540, *FIELDS['strong']), 540, 60)
+                self.assertTrue(score(truth, predict(self.movie), 540)['passed'])
+
+    def test_glare_does_not_extend_a_missing_ball(self):
+        # A whiteout after a visible launch has no ball evidence, even if the
+        # expected flight path could still be calculated from the previous frames.
+        frames, _ = generate(20000, 'straight')
+        def whiteout():
+            for i, frame in enumerate(backlit(frames, 540, *FIELDS['strong'])):
+                yield frame if i < 27 else np.full_like(frame, 255)
+        encode(self.movie, whiteout(), 540, 60)
+        result = predict(self.movie)
+        self.assertEqual(len(result['hits']), 1)
+        self.assertTrue(all(frame['x'] is None for frame in result['frames'][27:]))
 
     def test_no_answer_file_needed(self):
         frames, truth = generate(72, 'clutter')

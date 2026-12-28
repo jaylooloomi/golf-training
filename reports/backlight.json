@@ -56,7 +56,7 @@
     },
     "strong": {
       "n": 50,
-      "passed": 29,
+      "passed": 50,
       "shots": 40,
       "empty": 10,
       "tp": 40,
@@ -65,10 +65,10 @@
       "precision": 1.0,
       "recall": 1.0,
       "false_positives_on_empty": 0,
-      "coverage": 0.8119523200853787,
+      "coverage": 0.9959368530020705,
       "visible": 1082,
-      "correct": 884,
-      "missed": 198
+      "correct": 1078,
+      "missed": 4
     },
     "left": {
       "n": 50,
@@ -139,13 +139,13 @@
         },
         "strong": {
           "video_sha256": "024f9aeecc9c781ffaea90af6fb2e24ffc0b1372598297426c1e93c5e2e99e4d",
-          "passed": false,
-          "coverage": 0.35,
-          "p95": 0.666639458027364,
+          "passed": true,
+          "coverage": 0.95,
+          "p95": 0.4258201409229369,
           "visible": 20,
-          "correct": 7,
-          "missed": 13,
-          "observed": 7,
+          "correct": 19,
+          "missed": 1,
+          "observed": 31,
           "delay_ms": 11.653621424763339,
           "tp": 1,
           "fp": 0,
@@ -217,12 +217,12 @@
         "strong": {
           "video_sha256": "dc2c8bf15645d8bc289ece5a24a2d43bd4ab72423e4ce593dcf31d6291a91b19",
           "passed": true,
-          "coverage": 0.9565217391304348,
-          "p95": 0.2954018285721431,
+          "coverage": 1.0,
+          "p95": 0.45572442592444773,
           "visible": 23,
-          "correct": 22,
-          "missed": 1,
-          "observed": 23,
+          "correct": 23,
+          "missed": 0,
+          "observed": 34,
           "delay_ms": 5.025531972279396,
           "tp": 1,
           "fp": 0,
@@ -236,7 +236,7 @@
           "visible": 23,
           "correct": 23,
           "missed": 0,
-          "observed": 27,
+          "observed": 31,
           "delay_ms": 5.025531972279396,
           "tp": 1,
           "fp": 0,
@@ -293,13 +293,13 @@
         },
         "strong": {
           "video_sha256": "d9fbcaef32317ba811fff5992d8ebd644128144d9a7fb7aeab1063820177d93d",
-          "passed": false,
-          "coverage": 0.8,
-          "p95": 0.5414887828285441,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.3554332000813772,
           "visible": 30,
-          "correct": 24,
-          "missed": 6,
-          "observed": 24,
+          "correct": 30,
+          "missed": 0,
+          "observed": 38,
           "delay_ms": 12.826855155893767,
           "tp": 1,
           "fp": 0,
@@ -372,11 +372,11 @@
           "video_sha256": "79958f9017514fa04578324755d224d90fcb6f7a1ce917552f0863674909dc57",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.6426519301548103,
+          "p95": 0.3813981259322273,
           "visible": 22,
           "correct": 22,
           "missed": 0,
-          "observed": 23,
+          "observed": 28,
           "delay_ms": 8.09362677180686,
           "tp": 1,
           "fp": 0,
@@ -526,7 +526,7 @@
           "video_sha256": "76890c16fdf1113fd6cff0007caec013dde0111b9f4aff0977c66ff95cd2a74c",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.5602338396915252,
+          "p95": 0.34184077639401245,
           "visible": 30,
           "correct": 30,
           "missed": 0,
@@ -603,7 +603,7 @@
           "video_sha256": "206bb222058e042d99f5a15c974bf3ab0ed88bc3287fbcb01c22b985237b3e09",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.7054239416137141,
+          "p95": 0.5847676726138485,
           "visible": 25,
           "correct": 25,
           "missed": 0,
@@ -678,13 +678,13 @@
         },
         "strong": {
           "video_sha256": "9ecf0cdded97b89d5c12971c8b6230d5d0ab9744569ed5e14c48fc55ede8cdc9",
-          "passed": false,
-          "coverage": 0.8846153846153846,
-          "p95": 0.48945839950579517,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.480616416063442,
           "visible": 26,
-          "correct": 23,
-          "missed": 3,
-          "observed": 27,
+          "correct": 26,
+          "missed": 0,
+          "observed": 31,
           "delay_ms": 5.001671877811087,
           "tp": 1,
           "fp": 0,
@@ -757,7 +757,7 @@
           "video_sha256": "e8c70532ab491204f41f8bd6425b28e39b2a398cafdf0328f6f079134747b984",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.3864820899469894,
+          "p95": 0.3621333984146397,
           "visible": 27,
           "correct": 27,
           "missed": 0,
@@ -911,7 +911,7 @@
           "video_sha256": "8334051db5be02767c33d08acf1f25416018bd6c046a08f506661015f1fc79b3",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.38446338094993904,
+          "p95": 0.371475399156732,
           "visible": 29,
           "correct": 29,
           "missed": 0,
@@ -986,13 +986,13 @@
         },
         "strong": {
           "video_sha256": "9be5e33cb5ffc6a4eb182c42fab5994311a5dbeac864997fbc87c2023671087b",
-          "passed": false,
-          "coverage": 0.5333333333333333,
-          "p95": 0.6222075764316777,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.38615096722269826,
           "visible": 30,
-          "correct": 16,
-          "missed": 14,
-          "observed": 16,
+          "correct": 30,
+          "missed": 0,
+          "observed": 33,
           "delay_ms": 3.4598023312203408,
           "tp": 1,
           "fp": 0,
@@ -1063,13 +1063,13 @@
         },
         "strong": {
           "video_sha256": "b825896c817b8fe4da9656b8a6d79151bbf637fbb569cc03e63a8e5e29ade7d1",
-          "passed": false,
-          "coverage": 0.37037037037037035,
-          "p95": 1.1668756719967814,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.5471163228483794,
           "visible": 27,
-          "correct": 10,
-          "missed": 17,
-          "observed": 10,
+          "correct": 27,
+          "missed": 0,
+          "observed": 32,
           "delay_ms": 14.513390528358705,
           "tp": 1,
           "fp": 0,
@@ -1142,7 +1142,7 @@
           "video_sha256": "6ebfdff06f4286ba7a97e5e82c827366011fe77845b72ce36412dfb232436ccf",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.4654201792011778,
+          "p95": 0.3804183943711443,
           "visible": 22,
           "correct": 22,
           "missed": 0,
@@ -1294,13 +1294,13 @@
         },
         "strong": {
           "video_sha256": "e2ad51835ee9ab91b7d378122d50781df116a0573eefff48065d2c35d7ab59a4",
-          "passed": false,
-          "coverage": 0.7307692307692307,
-          "p95": 0.5377281002827782,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.4815844552512027,
           "visible": 26,
-          "correct": 19,
-          "missed": 7,
-          "observed": 20,
+          "correct": 26,
+          "missed": 0,
+          "observed": 36,
           "delay_ms": 8.063880320351824,
           "tp": 1,
           "fp": 0,
@@ -1371,13 +1371,13 @@
         },
         "strong": {
           "video_sha256": "f3f792380ac050027d8452617b8e65d000cc8696a693874bd1bfe871f7890bf2",
-          "passed": false,
-          "coverage": 0.6551724137931034,
-          "p95": 0.6190844439799007,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.3239098493602991,
           "visible": 29,
-          "correct": 19,
-          "missed": 10,
-          "observed": 19,
+          "correct": 29,
+          "missed": 0,
+          "observed": 34,
           "delay_ms": 2.8968107064392123,
           "tp": 1,
           "fp": 0,
@@ -1449,12 +1449,12 @@
         "strong": {
           "video_sha256": "59042c30b353003ebc470ced44c79ef1c6f9f5e61dfc7a0c6e6d2595a1a072da",
           "passed": true,
-          "coverage": 0.9642857142857143,
-          "p95": 0.6162441249891812,
+          "coverage": 1.0,
+          "p95": 0.36626325065022836,
           "visible": 28,
-          "correct": 27,
-          "missed": 1,
-          "observed": 29,
+          "correct": 28,
+          "missed": 0,
+          "observed": 37,
           "delay_ms": 3.9064281574771043,
           "tp": 1,
           "fp": 0,
@@ -1525,13 +1525,13 @@
         },
         "strong": {
           "video_sha256": "60ef8d2eca612a2144cc1bdc8617ab9ae2917dd97050ef71c8bb1339187c0306",
-          "passed": false,
-          "coverage": 0.6521739130434783,
-          "p95": 0.5487396725682855,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.4547122519863725,
           "visible": 23,
-          "correct": 15,
-          "missed": 8,
-          "observed": 15,
+          "correct": 23,
+          "missed": 0,
+          "observed": 34,
           "delay_ms": 10.239565797423023,
           "tp": 1,
           "fp": 0,
@@ -1681,11 +1681,11 @@
           "video_sha256": "93c24d1f5d74f55f95693440377c99d7f13bd5d0de3c9143422f88d136be300d",
           "passed": true,
           "coverage": 0.9666666666666667,
-          "p95": 0.6211105352405378,
+          "p95": 0.43444959484891743,
           "visible": 30,
           "correct": 29,
           "missed": 1,
-          "observed": 29,
+          "observed": 33,
           "delay_ms": 16.834204751778604,
           "tp": 1,
           "fp": 0,
@@ -1758,11 +1758,11 @@
           "video_sha256": "592828f0a7938b231e94817931208d82981e91a4613ebedded6d30aac336cbb5",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.5672655504473332,
+          "p95": 0.2901346184370687,
           "visible": 30,
           "correct": 30,
           "missed": 0,
-          "observed": 33,
+          "observed": 39,
           "delay_ms": 12.992977213697522,
           "tp": 1,
           "fp": 0,
@@ -1786,11 +1786,11 @@
           "video_sha256": "9cc57a6bf3a8d14b9fa66cd3955b0e9600b6cd5770bb64a2695104155fc82cad",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.4060464909017537,
+          "p95": 0.3171845764835364,
           "visible": 30,
           "correct": 30,
           "missed": 0,
-          "observed": 37,
+          "observed": 39,
           "delay_ms": 12.992977213697522,
           "tp": 1,
           "fp": 0,
@@ -1833,13 +1833,13 @@
         },
         "strong": {
           "video_sha256": "c64c04ce00e8ad6a52e09f3bee3054e03b1d1c5ab5d98fbad87ab83245267e5c",
-          "passed": false,
-          "coverage": 0.8275862068965517,
-          "p95": 0.6899460330464595,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.4153824665446455,
           "visible": 29,
-          "correct": 24,
-          "missed": 5,
-          "observed": 24,
+          "correct": 29,
+          "missed": 0,
+          "observed": 34,
           "delay_ms": 14.274889795161116,
           "tp": 1,
           "fp": 0,
@@ -1910,13 +1910,13 @@
         },
         "strong": {
           "video_sha256": "ed78a91f17973075c7b060a67fc65dcf30909fc23458b4b4be25cb1c007c249e",
-          "passed": false,
-          "coverage": 0.7333333333333333,
-          "p95": 0.7289908328455542,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.43132995446450145,
           "visible": 30,
-          "correct": 22,
-          "missed": 8,
-          "observed": 22,
+          "correct": 30,
+          "missed": 0,
+          "observed": 36,
           "delay_ms": 12.323409038463351,
           "tp": 1,
           "fp": 0,
@@ -2064,13 +2064,13 @@
         },
         "strong": {
           "video_sha256": "22a4a906cb669d6fe7db7e2b1f1f2c66d7413e92415511ba54368dbcdab05ec4",
-          "passed": false,
-          "coverage": 0.7,
-          "p95": 0.5016982018117353,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.39611967751100485,
           "visible": 30,
-          "correct": 21,
-          "missed": 9,
-          "observed": 21,
+          "correct": 30,
+          "missed": 0,
+          "observed": 38,
           "delay_ms": 16.349579117067414,
           "tp": 1,
           "fp": 0,
@@ -2143,7 +2143,7 @@
           "video_sha256": "25000009e8080209cb2907543c9c9f876e868fd5075f7213f449048829b338c6",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.3584409490628708,
+          "p95": 0.35633198774884106,
           "visible": 30,
           "correct": 30,
           "missed": 0,
@@ -2218,13 +2218,13 @@
         },
         "strong": {
           "video_sha256": "6f95e4751dfb10024a231787ba2f43d9b2d4bac01a713c8753b2a9dc39c9eeaa",
-          "passed": false,
-          "coverage": 0.75,
-          "p95": 0.46868448785230316,
+          "passed": true,
+          "coverage": 0.9642857142857143,
+          "p95": 0.3910905091479765,
           "visible": 28,
-          "correct": 21,
-          "missed": 7,
-          "observed": 24,
+          "correct": 27,
+          "missed": 1,
+          "observed": 34,
           "delay_ms": 17.250455285055864,
           "tp": 1,
           "fp": 0,
@@ -2295,13 +2295,13 @@
         },
         "strong": {
           "video_sha256": "16a0891ae45575fc78a188f85e8859133d9df4cbf47ba60f22bc3e46dec5f6be",
-          "passed": false,
-          "coverage": 0.5,
-          "p95": 0.5904048991109427,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.6051460623128544,
           "visible": 22,
-          "correct": 11,
-          "missed": 11,
-          "observed": 11,
+          "correct": 22,
+          "missed": 0,
+          "observed": 25,
           "delay_ms": 15.437406501162322,
           "tp": 1,
           "fp": 0,
@@ -2449,13 +2449,13 @@
         },
         "strong": {
           "video_sha256": "a24a7f394efbbb39408fc2445e0ddc662547a214b283670c635d8196e33854c1",
-          "passed": false,
-          "coverage": 0.43478260869565216,
-          "p95": 0.671237430014669,
+          "passed": true,
+          "coverage": 0.9565217391304348,
+          "p95": 0.6390114885267529,
           "visible": 23,
-          "correct": 10,
-          "missed": 13,
-          "observed": 10,
+          "correct": 22,
+          "missed": 1,
+          "observed": 27,
           "delay_ms": 1.7709234538406116,
           "tp": 1,
           "fp": 0,
@@ -2528,11 +2528,11 @@
           "video_sha256": "fda5e5ffd5a07b169e0ace2116b788642cc0b7886eaba619c960459b5e8032ff",
           "passed": true,
           "coverage": 1.0,
-          "p95": 1.0271923741361544,
+          "p95": 0.37260945781897664,
           "visible": 30,
           "correct": 30,
           "missed": 0,
-          "observed": 35,
+          "observed": 37,
           "delay_ms": 0.9886638610476228,
           "tp": 1,
           "fp": 0,
@@ -2605,7 +2605,7 @@
           "video_sha256": "32d8439f4ad0087f62f2090d50109d5d068ebb7f6f568c99e502373deeb9046e",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.4081483008522081,
+          "p95": 0.39822427333647414,
           "visible": 26,
           "correct": 26,
           "missed": 0,
@@ -2682,7 +2682,7 @@
           "video_sha256": "06de058819ce74d3f53bcd575a88da493c673d5e2d202e0c20396ee84a4c9ad6",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.4206623249776537,
+          "p95": 0.4047321719237199,
           "visible": 30,
           "correct": 30,
           "missed": 0,
@@ -2836,7 +2836,7 @@
           "video_sha256": "2d9a10e7ea0d979f0de169c9a2be3f61ea5b91f8bd6ef4c933667e7659d7b372",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.4631414908996326,
+          "p95": 0.402562625189571,
           "visible": 29,
           "correct": 29,
           "missed": 0,
@@ -2913,7 +2913,7 @@
           "video_sha256": "4d88d9757a38a5a8c47e87c4ffd3172b25374e23a4a5c6df81a22d984fa9f2fe",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.4036805278609914,
+          "p95": 0.36457904852950856,
           "visible": 25,
           "correct": 25,
           "missed": 0,
@@ -2988,13 +2988,13 @@
         },
         "strong": {
           "video_sha256": "bf95640bd375e9860894e79e36947ff23e1a3addf2c93bcbb37bc0e1b341ef38",
-          "passed": false,
-          "coverage": 0.7857142857142857,
-          "p95": 0.8886483186487882,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.3357142367515276,
           "visible": 28,
-          "correct": 22,
-          "missed": 6,
-          "observed": 24,
+          "correct": 28,
+          "missed": 0,
+          "observed": 35,
           "delay_ms": 11.60413174052155,
           "tp": 1,
           "fp": 0,
@@ -3066,12 +3066,12 @@
         "strong": {
           "video_sha256": "76fc6af012eb011b6eccdaa0c8329080d6842a528532e181669cfb7283f50336",
           "passed": true,
-          "coverage": 0.9333333333333333,
-          "p95": 0.548836715913881,
+          "coverage": 1.0,
+          "p95": 0.4235319060664715,
           "visible": 30,
-          "correct": 28,
-          "missed": 2,
-          "observed": 31,
+          "correct": 30,
+          "missed": 0,
+          "observed": 34,
           "delay_ms": 5.365476525719504,
           "tp": 1,
           "fp": 0,
@@ -3219,13 +3219,13 @@
         },
         "strong": {
           "video_sha256": "47af9ee90846ff7fe0213b4e4625f2ffa1d705c47b6ebbe969170a1cea1588d5",
-          "passed": false,
-          "coverage": 0.8461538461538461,
-          "p95": 0.5161391310467287,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.3808593563664155,
           "visible": 26,
-          "correct": 22,
-          "missed": 4,
-          "observed": 24,
+          "correct": 26,
+          "missed": 0,
+          "observed": 34,
           "delay_ms": 8.698897331306854,
           "tp": 1,
           "fp": 0,
@@ -3298,7 +3298,7 @@
           "video_sha256": "2de03e15721cff69450df8ed0f1cff1f19fa2f35d5830ed9086c478e9e8ab0de",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.35167861774050985,
+          "p95": 0.3139913952254809,
           "visible": 24,
           "correct": 24,
           "missed": 0,
@@ -3373,13 +3373,13 @@
         },
         "strong": {
           "video_sha256": "98ccb73fa0cee03602a990d7a89d0d39c069377523a194546cd5ff1c6628a1ba",
-          "passed": false,
-          "coverage": 0.7,
-          "p95": 0.37326307695117716,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.4533815953620999,
           "visible": 30,
-          "correct": 21,
-          "missed": 9,
-          "observed": 21,
+          "correct": 30,
+          "missed": 0,
+          "observed": 35,
           "delay_ms": 13.536474787859742,
           "tp": 1,
           "fp": 0,
@@ -3450,13 +3450,13 @@
         },
         "strong": {
           "video_sha256": "9fe227e77eea60390d97e3f953f5badf24dfef4c8d57f0bca8a1d7b2dc0b228f",
-          "passed": false,
-          "coverage": 0.48,
-          "p95": 0.8418163522289172,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.5370478477916114,
           "visible": 25,
-          "correct": 12,
-          "missed": 13,
-          "observed": 12,
+          "correct": 25,
+          "missed": 0,
+          "observed": 36,
           "delay_ms": 11.128074219586171,
           "tp": 1,
           "fp": 0,
@@ -3604,13 +3604,13 @@
         },
         "strong": {
           "video_sha256": "40d12510e913794676fe88ea54dc60322a2a3bd1ea1137e5c6fc770a35107f69",
-          "passed": false,
-          "coverage": 0.7142857142857143,
-          "p95": 0.43571776450849836,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.43850108055255815,
           "visible": 28,
-          "correct": 20,
-          "missed": 8,
-          "observed": 20,
+          "correct": 28,
+          "missed": 0,
+          "observed": 40,
           "delay_ms": 3.384801370327345,
           "tp": 1,
           "fp": 0,
@@ -3681,13 +3681,13 @@
         },
         "strong": {
           "video_sha256": "9bc96d4216c02082d1f658699a3f0f935b4ab69f6e83281f7d172f7c28fa9d1f",
-          "passed": false,
-          "coverage": 0.8518518518518519,
-          "p95": 0.6239169375483689,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.3458031244926573,
           "visible": 27,
-          "correct": 23,
-          "missed": 4,
-          "observed": 23,
+          "correct": 27,
+          "missed": 0,
+          "observed": 35,
           "delay_ms": 7.8639142951253955,
           "tp": 1,
           "fp": 0,
@@ -3760,7 +3760,7 @@
           "video_sha256": "2ca55dae37b167eb9abb40b2d5cfea51ae604425a7e2f800b9292a11f14f028c",
           "passed": true,
           "coverage": 1.0,
-          "p95": 0.5556400205454867,
+          "p95": 0.43025575840763763,
           "visible": 27,
           "correct": 27,
           "missed": 0,
@@ -3835,13 +3835,13 @@
         },
         "strong": {
           "video_sha256": "5a5b710ad75a5140c7a99670c6e4d7df14632d11bf1f5bc75fc24f7110f6332a",
-          "passed": false,
-          "coverage": 0.35714285714285715,
-          "p95": 0.7762043562448104,
+          "passed": true,
+          "coverage": 1.0,
+          "p95": 0.35460563616997387,
           "visible": 28,
-          "correct": 10,
-          "missed": 18,
-          "observed": 10,
+          "correct": 28,
+          "missed": 0,
+          "observed": 36,
           "delay_ms": 12.234777891835552,
           "tp": 1,
           "fp": 0,
@@ -3954,5 +3954,3175 @@
         }
       }
     }
-  ]
+  ],
+  "additional_strong": {
+    "summary": {
+      "n": 150,
+      "passed": 150,
+      "shots": 120,
+      "empty": 30,
+      "tp": 120,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positives_on_empty": 0,
+      "coverage": 0.9967025713564943,
+      "visible": 3081,
+      "correct": 3071,
+      "missed": 10
+    },
+    "cases": [
+      {
+        "seed": 20050,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "8ec6b747594722ae78a1621cfd120dde2c8bb51a5aa9dc5db2f0eb8b30900c55",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.45514978688694174,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 4.794507936731252,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20051,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "861e3275f56ef26c0a023010f31adf058b180ec6e00ffe89edad16e19fff3d45",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3806703837232832,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 38,
+            "delay_ms": 1.9740363448421117,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20052,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "fbf196df223cdacd49cd92e44929220978110c69fd49d9952bf7d715f057355e",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.43030897896992343,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 39,
+            "delay_ms": 4.253022560316955,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20053,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "0287d971f6f21869821910bd67bfc71228b6b2b0872f67baac63af75161e565e",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4197753789778409,
+            "visible": 28,
+            "correct": 28,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 7.401578970339829,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20054,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "5a2afde2246eeb8caffab6bd00d0d1bd1b3a5d0f5327bef4290b4d9c63a35cbd",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20055,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "d32792ecce9d300aeda1c2f201ab8de185b2fc304b524e62a1d7f5982626ae95",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4053420987035967,
+            "visible": 26,
+            "correct": 26,
+            "missed": 0,
+            "observed": 30,
+            "delay_ms": 15.474687627560325,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20056,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "3dc6c816e2eee02c4da18137876e281cc962b0ce7d1a0684ed77930cf0d82184",
+            "passed": true,
+            "coverage": 0.9629629629629629,
+            "p95": 0.514913146958365,
+            "visible": 27,
+            "correct": 26,
+            "missed": 1,
+            "observed": 28,
+            "delay_ms": 9.115901217758793,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20057,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "346cc6d4c321b625f16e46039a3689d9bab0f372f9efa7e38adaba96db49fa90",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4947261894691654,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 7.0811035668282845,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20058,
+        "scene": "right",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "430c8e0bfd50c2e3f9fc14730be362af83c464dd65340fe72cec809f5be2fcdd",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.33008115901938917,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 39,
+            "delay_ms": 7.580242273483556,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20059,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "a4923f923bcbc587e346e79d5adf87da6ca495b684c881b07923b11f3910dfab",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20060,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "ed22b02982f501140f35bbd46a8a055fabcbdacf6143bbb17dbd243be7207b45",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4456000890668017,
+            "visible": 26,
+            "correct": 26,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 10.6626317945544,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20061,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "8106cf8e9ac946bc0cf2eb3160f940f6f2201fb56a223ee50b2eeca18772e7f5",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.49159162705406784,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 9.817378698405877,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20062,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "a0a42f4b3b160c638749d6353dbff11cb30709a0029cea0ea3cf84ebd92d726f",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.34943049979534035,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 11.71583697485945,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20063,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "a4c371226a75f56bc773906d1d3d19ac375666ab4ddb7950562e640575d358c9",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4265159703085434,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 1.91892117573228,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20064,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "cb2799d4966372cf0b0b2263da0b3a4ac616d2b211892bedcd63bf9244a8c5e2",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20065,
+        "scene": "right",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "f5d4e62a24db5fce510b402dfcefaadfad1908436f2fd8190b128d6c23c4ae16",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.417498965177814,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 10.984471576213517,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20066,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "ba4bd04348230e301585423121cbcaca10783955b07a8c2ad463258a61da610e",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.36935876060833245,
+            "visible": 29,
+            "correct": 29,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 1.5947516602164424,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20067,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "e06a7c1e9f609f856074cdd494dee748536cbf50d5110fdf878cee799a6d3c63",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.651140821917374,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 1.9196613742021584,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20068,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "496454940cf8656eb8832d8eceae9a9286075f70aa24b175b81503cd38b27686",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4597773267250606,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 12.9227847070138,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20069,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "f62b2956c9c527dfd69da393ef44611bf6f8b85a4a521abf9f5cbad5354b8b35",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20070,
+        "scene": "left",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "7b469636dfad3a076545eae208ccc2e53554dcdca57d66c151a040f61aa375de",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4557968532533346,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 6.180850169284269,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20071,
+        "scene": "right",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "e63fa354e78ad79923eb7c477a2ba0c5e6bbb692a10d6bd0e782f9020c78662a",
+            "passed": true,
+            "coverage": 0.9615384615384616,
+            "p95": 0.36388738531800796,
+            "visible": 26,
+            "correct": 25,
+            "missed": 1,
+            "observed": 34,
+            "delay_ms": 16.841848117864377,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20072,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "22424ec12f8adb1e6bfcf2dc639d110f8b4fd1878968d5c293d73d9372bd42ca",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5333124911948549,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 11.140850315112417,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20073,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "fcbe6e7667cd58774c80bc359ab45d69743eda3b4000223174023548463e1e17",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5420404215709224,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 28,
+            "delay_ms": 13.363655509995132,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20074,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "77b2d4298df6c771cc6bc4f8a888a5b9a532af900aad370ae019e29dd1b60651",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20075,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "41bb9a79eaa72332426d5a92085c3ac8dd418cba918ddb0d18b139c1b4c8b2fd",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5101900019604351,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 32,
+            "delay_ms": 16.46994191711687,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20076,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "9368b08cc984cd14e22eb86437cdbcc7523657be3f36b04caccf7eddf1de2fc2",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.41795436995301727,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 14.146324743255223,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20077,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "923db86f5e685a2cf64a03598e336a1c8096fb470fe4997c9bb4e1bc94f04943",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.48618492556981613,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 6.465506456130976,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20078,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "f6f54d3da5e465bfedb18c44fe57dd0cd57ac772d4d7e4f0fde82a159a5a0312",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.38910653301630926,
+            "visible": 29,
+            "correct": 29,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 3.5436363650716562,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20079,
+        "scene": "empty",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "e88f473e235ad6f368fbdd85bd704e1c26872e5acd93af515059aabd5de83e76",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20080,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "15c5798611e0b0834b1b9120a9163f4effc843598144ce059bd744d1a6bda2cc",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3434056230373005,
+            "visible": 23,
+            "correct": 23,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 9.813442646006255,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20081,
+        "scene": "straight",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "60dc214efab92f8a78f55658491ed94ce40253b4cd0435681fe90cd6d85d40b2",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3186575911701561,
+            "visible": 26,
+            "correct": 26,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 8.043417561261478,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20082,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "189e8325dc086f7ba7299ca092334730244b3d207f4e5a31d9bb5ac0a08fc410",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4270246243411165,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 14.119809269467765,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20083,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "446361e65f2d80bcd5a6f54877b9a614571731cdac0f8f1ccb3d11cad1ffbb8e",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3604450072261058,
+            "visible": 20,
+            "correct": 20,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 15.47715618857115,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20084,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "ad23a1458c706edf285921e53b547be4838233bf5f3e6da682f99393ac8a2af0",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20085,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "caefa6c1254ceb7309b934b2eeae49f3f5e1a8e39ccb7af2f97ba71792e1c803",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.46579843555721934,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 32,
+            "delay_ms": 3.5483907725371577,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20086,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "a1ae3dd5858d9010a90600c498b9d84a7610e29e8115e0b07086cbf194f9da06",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4058945902256914,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 10.860819138544642,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20087,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "d16040ff0c99f2bbf81d6fcf96ab09cfb6048ac0f9f686ed11582f3b8c1f5375",
+            "passed": true,
+            "coverage": 0.9655172413793104,
+            "p95": 0.6179315338766237,
+            "visible": 29,
+            "correct": 28,
+            "missed": 1,
+            "observed": 32,
+            "delay_ms": 3.5910803089546084,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20088,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "69ea7d957b74dcec39ff151d489abd24cbe8fed486c1a7211bcbb4f0d6f41b52",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.39533853595634555,
+            "visible": 22,
+            "correct": 22,
+            "missed": 0,
+            "observed": 28,
+            "delay_ms": 4.871982444974387,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20089,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "566210b5e7b239f93d4fc053619e212b2ab450156d8a0929d7dca205826fbc9d",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20090,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "2908a9bb84462e7021751d234bf32aeca7046934488f7240428df5ed76931e3d",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.38053156006961175,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 9.858035451982522,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20091,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "96f5740105a20a31b8b9c2052adb31464af07b5b385c90d228291fd031252360",
+            "passed": true,
+            "coverage": 0.9545454545454546,
+            "p95": 0.6413984021612443,
+            "visible": 22,
+            "correct": 21,
+            "missed": 1,
+            "observed": 31,
+            "delay_ms": 17.19681304606019,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20092,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "69dcf7dc36a4b20b71035a9ea051a2988c80ff4a9d406667f9939b007ef92900",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4440142391401105,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 37,
+            "delay_ms": 4.746951696225576,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20093,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "47c9a586b041fd5a74c60ef7c1449df8500e9af747407ee5a57999e7ed3aea70",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.37029483727003915,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 9.676611219095133,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20094,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "2a9cd5a4c847c73981762e25c8c478f05c5f7bbca6e996e2d2127fc6b8ffeeac",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20095,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "167d5bde409d57df08503237c6ce62cc77a47b18eb60224e20cc1f3d6e901990",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3750109698066626,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 5.731465846423145,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20096,
+        "scene": "right",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "03982879593fded8bf72eaec76480fca9462adfebaffa3b6fd08481b8beaf23e",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3878414371027857,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 7.326277062971343,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20097,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "7a9706c3cdda825bd5ea1cfb41bc5bf0c64a64808dbc94757f4efb91617ffc17",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.38865486314784414,
+            "visible": 19,
+            "correct": 19,
+            "missed": 0,
+            "observed": 29,
+            "delay_ms": 12.112305110809684,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20098,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "2a66b14864026d821d475a9d2abd964d9181e8c8c38a0d63b1d67c923c9e428d",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4836884991148439,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 23,
+            "delay_ms": 13.925732565980065,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20099,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "83746eb722b620871eb3f3cb2850816cfd7f5ffdb431ad025d48d206b2927c17",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20100,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "2c7d92010b6e837b77c132d95ed4b58037645b18f81a25e40c8b2df7d52241ec",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5879785656696516,
+            "visible": 22,
+            "correct": 22,
+            "missed": 0,
+            "observed": 28,
+            "delay_ms": 4.1055636548885115,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20101,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "fdd492262cd2c18bfddb66868059634d3006088dc962bc3e483aa187c87be923",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3985205231130828,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 12.439582909490376,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20102,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "62cafa00ecbb4565b3494867e1f45080a652c41081a02178a515c0d4f1823d17",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.33971490070381255,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 11.802738682139935,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20103,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "6bc878b6b2e58fdbcee4046053e66c23faab7ca0f1dd6892220ee92dd54ddd2e",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4499787485510043,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 11.2489975455351,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20104,
+        "scene": "empty",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "9abc09ba91be212e712ff8c7d514d09d59eaa603d76ed3080b81d582a4a97786",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20105,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "b169aa8304e5b90c1b501b77aa22a9a8d0302718b7daf456473f6e6c2a097a62",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.40960326095269045,
+            "visible": 23,
+            "correct": 23,
+            "missed": 0,
+            "observed": 28,
+            "delay_ms": 6.614097687078491,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20106,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "871fc98c8455c8bee13209887262998fc8575ce2c5654119118e2b6405cd0321",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5054030913081563,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 5.871359625011674,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20107,
+        "scene": "left",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "f486a8f83e27b9c6e4857537eed43ac70a4f604e161bb69353bf95a6e9772abb",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.36714807881921735,
+            "visible": 28,
+            "correct": 28,
+            "missed": 0,
+            "observed": 32,
+            "delay_ms": 5.315517931539338,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20108,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "6d91ab44ae33b45b8d2edec4bfdd4c18c25179be1fa3ae4dd2e91c0d1812f2e6",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.347448921957978,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 11.761672920635124,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20109,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "4208dc8976757dfa2649a4059b383d5b04bc00b79ceab20cbc2be88b5530c5f2",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20110,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "5d89cf26d5012b8a52326d76d6ebe4d7753f0fc10b005505093984fa66e96ec4",
+            "passed": true,
+            "coverage": 0.9565217391304348,
+            "p95": 0.7566284560387622,
+            "visible": 23,
+            "correct": 22,
+            "missed": 1,
+            "observed": 30,
+            "delay_ms": 16.95569029601507,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20111,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "775d88b7c39de21900c1c07a74a14923ec94face5fce482f42e4226df5b95f80",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4291339716565949,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 39,
+            "delay_ms": 8.849587999195608,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20112,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "19793735b4c6f5bdfe80ac3cab43fc30f72b74729d04ab141283306c5d79749f",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.41936452699317023,
+            "visible": 28,
+            "correct": 28,
+            "missed": 0,
+            "observed": 37,
+            "delay_ms": 8.678618222713986,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20113,
+        "scene": "left",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "29b83f2a3b607643651b8c10cbd01d2f84091dc7338634cf9f88b3e0453d02a1",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3810771820370897,
+            "visible": 23,
+            "correct": 23,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 16.63050387488424,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20114,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "57b2137c2473859161cfff719fa66bc9391a206d9f72d5a60c7b059539699fbe",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20115,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "8a75211732ce9a964764e4da14aefd75afb9cb2828fda82ebe476f6df7863e70",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3399787510545513,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 14.650642313286555,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20116,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "6be6cad106ab78eb51119746adb05d0fd67ab9baea2be3dc5f57a7c0e708e685",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4766392411295983,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 39,
+            "delay_ms": 3.663854785667664,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20117,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "84d42ef212ce3fbc3e54ede869e0ad28c3396ec7adae25934bb24ce5cb103c22",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.791930923568564,
+            "visible": 20,
+            "correct": 20,
+            "missed": 0,
+            "observed": 25,
+            "delay_ms": 5.245614732780263,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20118,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "8fa32fd927d5ac517c18f2a48a99929daf5e6e7601e0685b00387fbaa8f56055",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.48274851182555695,
+            "visible": 24,
+            "correct": 24,
+            "missed": 0,
+            "observed": 29,
+            "delay_ms": 10.317647810186791,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20119,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "d95c82b1867b6d3dd00d22ae73b6594a8b6ba2410534453b15f10303002f4046",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20120,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "6bf6220dde43a2c632734960e368b7b3c388790ddacb657ef0a1caa6e5e2b4c9",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.26846979167999363,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 4.292762185078486,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20121,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "b73a251ecf5ca53133f8313e264dd6e004e42b4f4a570c1d5ded81ba86a25309",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.35579494370299836,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 11.702814158276064,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20122,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "525011257a05a8c81dfd7707ab5627175eff408a19baae51af7b932febe2afa7",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.32034174155672707,
+            "visible": 23,
+            "correct": 23,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 12.857869684713474,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20123,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "a91a661916fc96d9cda75651426a09d8eacfcf362fb43ecfcf423856977dbd56",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4568645826096855,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 38,
+            "delay_ms": 0.7913321500031545,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20124,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "de91b1ca0d7b8c50cca42387a280d6836af63abc59f5ce342389faa59c651563",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20125,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "d593317c0d0aecfc1878f820ab6a99114da21db9f83858e15b83d95c649200d6",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5624516372870997,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 29,
+            "delay_ms": 6.005986094803573,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20126,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "4fcc438ecf481bbd451641ef3a44f5161a8a4d3acfe666c0836248214b8b929d",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4856020672929713,
+            "visible": 26,
+            "correct": 26,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 1.1299200400438636,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20127,
+        "scene": "right",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "4bfd06226a5c90051182153e07d3e85ba2a26a97d2981580a9e9beec0673211a",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3790082820006452,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 5.8923729637760385,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20128,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "688701785a40bb182d5626c38a8b3956431f880ea3de4225ec8e877ce15cf9e4",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3813168537874796,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 9.56636543710121,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20129,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "021ed1d16eb7b899705621e21ad186305ae818e3e82e1890fe117f00c269b74e",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20130,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "c12a07c5a0c21422bff334ba22520d983a84cdc76bd7d919b8d0714914b92be0",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.41743799487513106,
+            "visible": 22,
+            "correct": 22,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 2.3451685165236658,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20131,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "f6e1e3ba02dae378eb05554ffcbdf19a6e82164b64038b82a1a1d38149948d30",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.2898432058818948,
+            "visible": 26,
+            "correct": 26,
+            "missed": 0,
+            "observed": 29,
+            "delay_ms": 15.954335855518309,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20132,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "5198a8340659937544a62cad5ef1644292399ecfdfd1733658cf7b4f23769300",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.49074087611834194,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 6.135816831535967,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20133,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "f987f0293cba30153598dd0ac18ca112b72d834ea678d5d1b33859358b8e629e",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.32341917232372436,
+            "visible": 29,
+            "correct": 29,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 3.852564379717649,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20134,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "fe91b9922e12ebe7824f9b55f10fed5abffef1b52bd5f7c624a8aeb02fa52636",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20135,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "8b06d33c72a9e2a12ce8c6d716e7b4d0059eb17f0b4e06ca8a410d323b8d8bcd",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4274249987855481,
+            "visible": 29,
+            "correct": 29,
+            "missed": 0,
+            "observed": 37,
+            "delay_ms": 12.199110524863777,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20136,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "3f3da9bdb6ff8c0d68bd888d1e262a6a54fdde78847426782828758c5b5bd7d4",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.30947883697906825,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 37,
+            "delay_ms": 2.7612352916359106,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20137,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "914f10acd4db530907482d66f756f454fbdaba2190238e4aabbdad748d084ce8",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4672125916365593,
+            "visible": 29,
+            "correct": 29,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 5.2944465383324975,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20138,
+        "scene": "left",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "63426064b75dca89188368ca810379542485deb24e8d0d18f9c0176c358acb75",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4070529630473811,
+            "visible": 28,
+            "correct": 28,
+            "missed": 0,
+            "observed": 38,
+            "delay_ms": 2.6930623320435276,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20139,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "21e375c30196003e73b60f01ab36cffc17ec07e299c4dc02e964b54f25bb737c",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20140,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "e76bbff932adce615f843efa98067c4f66e59ef24c84016eca412fec9a6d8f46",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5062934627582729,
+            "visible": 22,
+            "correct": 22,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 5.340457479431376,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20141,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "fe831f162384cb100e66cbd57118af2d509884f749626fff09da228b495d143f",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4251510383775556,
+            "visible": 20,
+            "correct": 20,
+            "missed": 0,
+            "observed": 24,
+            "delay_ms": 1.5334666278461473,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20142,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "4e44cadefff3246cfe0bcc786da2cf6e7dc900344db2baa69014e23c1f5bb0fc",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.39945984113784,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 12.062841624534526,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20143,
+        "scene": "straight",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "a9bc1408e5be0303af9a28f996e15c08e07bc66b66a48586d4f50d89015c3d95",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.49605382743590726,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 40,
+            "delay_ms": 11.376076694134706,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20144,
+        "scene": "empty",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "fedea8c16a9d1da08b262a65af247c25d21b15dc22065658b2af92211691ac32",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20145,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "7f8981be6ff83584c4da0533593e7cc703059f533e02d6a373ab763f82bbe931",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.45634818043456704,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 29,
+            "delay_ms": 8.389669380844373,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20146,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "7592bb5a5909515b3c262f3f41cea7d0b5ffad81283d613f78d464f527600584",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3733841356643746,
+            "visible": 22,
+            "correct": 22,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 4.066145356908413,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20147,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "db4e1c0257614801ad388abb78dc6c3eaa7daa69eb616b5d522ade13660c60fa",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.41336502837702693,
+            "visible": 20,
+            "correct": 20,
+            "missed": 0,
+            "observed": 26,
+            "delay_ms": 2.8441072236326526,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20148,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "b0ca4d6d7aba8e9e808ea0330fd62071f19661becf5d47e232ad610297985e14",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4212597169677712,
+            "visible": 20,
+            "correct": 20,
+            "missed": 0,
+            "observed": 29,
+            "delay_ms": 11.388658460807665,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20149,
+        "scene": "empty",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "8d2fb124071befcc416ff03554cca60338b0b20a277f7f02bf6c7b6e717a8d4c",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20150,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "d3afe371c27df6906bc167ff0d52e463ed9ccbc86a07cf18b67bb9b27c0abc29",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.42723341448342866,
+            "visible": 23,
+            "correct": 23,
+            "missed": 0,
+            "observed": 32,
+            "delay_ms": 3.452678961304023,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20151,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "123fb2b21daa8e79b3ee49a81b4000479a6fbd4fa8cb31d188e1cb5d9f1fa7f0",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.33944411158377047,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 40,
+            "delay_ms": 10.845609284450052,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20152,
+        "scene": "right",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "c4555ba3e16ea7faa3bcb1332b2c2a45ea8f5af59cf482335e3b0a6c8ccafcc4",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.37262770951361324,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 14.615226713156847,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20153,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "14ced2cdff9b628e318801aaac8d118d8ff6cb5516067b069977657b67746276",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4584962953066368,
+            "visible": 28,
+            "correct": 28,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 10.643497197705242,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20154,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "39e873c023d468adfdf5d86aa0a096c47464e7a4a8593853d4c343a9dfe73f39",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20155,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "0f244c58d4a21e5b360682f230c07e0542077bdaa52796c6933ea0242270e5bb",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3661249178394595,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 37,
+            "delay_ms": 13.656314860180041,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20156,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "4bfa152b3fa15f9117b0e199b9deeddd27c06534a55a616f16559d4030d48d43",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.6191030675542996,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 38,
+            "delay_ms": 4.002951565675261,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20157,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "5ee22e9a75c21963653f4fb6cad8bfa5b984d4ac23e452222f1870e49571e3e1",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5252877165811362,
+            "visible": 24,
+            "correct": 24,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 5.594420619486562,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20158,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "cfc2174f8913056c1655b4e574a8220c6193c50dae2b47fef405e68ad8e0e023",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.42815926064078474,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 15.20825281544616,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20159,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "763044bfbd910d283a835c8cd8d7401ee48b9b61e69ea27506e96905151fcea6",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20160,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "6b12515d9820ce10a7332d537902a5d36eb526273b9a12ce4a6a7ac251e51b6f",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5977300513989763,
+            "visible": 29,
+            "correct": 29,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 2.997517488488699,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20161,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "3e3083f0a96f6072584ffd509c826a4c2d30d2a4608335ddf9416f9c243a76b8",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.30042852468047954,
+            "visible": 23,
+            "correct": 23,
+            "missed": 0,
+            "observed": 37,
+            "delay_ms": 1.3341176786866027,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20162,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "65815fc6ebd8b63822ae3ca82bbd1b2a3bb3998f14f8c4010fae1e3269320fbd",
+            "passed": true,
+            "coverage": 0.9666666666666667,
+            "p95": 0.6823196425271837,
+            "visible": 30,
+            "correct": 29,
+            "missed": 1,
+            "observed": 32,
+            "delay_ms": 16.983527755275396,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20163,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "a309e353360f86d4bf38c7a2cf21a103e2a57eed4e55d0e0fb1572aad76a7ccd",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3532626436100336,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 38,
+            "delay_ms": 9.090035519509543,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20164,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "c00e69ae5e17547eb250f9ea7a0180340c7c83dd36ff3c5d9d0c20e0be23059b",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20165,
+        "scene": "right",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "d72249371517fae459a8dd81653051312254a3ef1a65459df92ddbdc13d77969",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.3985134126084249,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 37,
+            "delay_ms": 15.145254984078594,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20166,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "bae002664faa88448c912af32606c484436c004d9e689c85afa9df15ad81bcd1",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.39827197991541435,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 2.5442583917559825,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20167,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "437325dcb15a3dc51f82c177598582bd4d0d65c4beec6f622ad397a75bb5a8ee",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5870138152290758,
+            "visible": 22,
+            "correct": 22,
+            "missed": 0,
+            "observed": 26,
+            "delay_ms": 11.83411704828452,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20168,
+        "scene": "straight",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "fefb5987b21606e27abf9672579cd87bee36fd28a2ea7c9c509193c5bfb7a82d",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.34903894650488176,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 37,
+            "delay_ms": 1.8931576291002505,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20169,
+        "scene": "empty",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "2558bb04358e063d6060e19621bcc3986bfb8c722ab74bfcf30af4858a76b861",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20170,
+        "scene": "left",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "f133c3f960d42305a6b9d170b9e8c6cc0e5093573b1343dc5edb1e1625bb905b",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.2726582394295884,
+            "visible": 23,
+            "correct": 23,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 12.381637092969132,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20171,
+        "scene": "right",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "2734d634483478589d69292b72a64ee5b899eedff773789f1e5e1aaf99df3733",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.32942699410202236,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 5.777772762468658,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20172,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "1783aa153f22e1bbfa00d4af7d8f3258bfafb82296c562a0dea8f0b4ec09f3f3",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4716679287380446,
+            "visible": 25,
+            "correct": 25,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 11.059115899460902,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20173,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "9d1acfa50abdfa7c2b2651f6d353f4d454dccab8d7e01b8800ec649bd14203ff",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.48560028218910967,
+            "visible": 23,
+            "correct": 23,
+            "missed": 0,
+            "observed": 33,
+            "delay_ms": 6.65386750026975,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20174,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "cf84f7337a423f60bfe62dd2c71294816bbf4f0b8b38920b4c8156f237ba8828",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20175,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "6c0bfc1573eb941bdc26456dc17d2c9ac970d4114328f0d2c0c25ee932f4606d",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.509700189321232,
+            "visible": 28,
+            "correct": 28,
+            "missed": 0,
+            "observed": 32,
+            "delay_ms": 10.62060566190609,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20176,
+        "scene": "left",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "67ce4dd2cad86b28b2bfef77f7e38c2dad0b430fe985a381b0c13331ecbc8eb2",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4131558346577556,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 34,
+            "delay_ms": 3.2536529220830723,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20177,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "ba4c2f05780cc040d4fac1d764c2559828a8e7ae5f4d06c991c31dc84c756d82",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.37691144035684077,
+            "visible": 22,
+            "correct": 22,
+            "missed": 0,
+            "observed": 32,
+            "delay_ms": 3.7923042884254743,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20178,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "0f5ed5969a4f813dfee626e18c8ef46edd2164d0c6800acc6b4b7d4fce63f4ae",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4663868948952187,
+            "visible": 20,
+            "correct": 20,
+            "missed": 0,
+            "observed": 32,
+            "delay_ms": 5.889774247472501,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20179,
+        "scene": "empty",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "6c4b30988bc331b7dd1cecc73d4058bb84955846d82cd80de093293a47a7cb26",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20180,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "d5bd1e99ff74d0b4777ceb82d0184e5996885b6447e4bf9fa2bf45d6f4ed0b0f",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.2944042838448399,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 40,
+            "delay_ms": 8.952932302919326,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20181,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "1d6a245782e098eccd30dfdd87ce37de0dc3050d0c47c555239fcd8093090abc",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4065373823405765,
+            "visible": 27,
+            "correct": 27,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 11.80848964143516,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20182,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "8633e8da2e410984a2e5d3ebff7e97456c354053fa3f64303f4e8586f57cfbd4",
+            "passed": true,
+            "coverage": 0.9666666666666667,
+            "p95": 0.24591755755917105,
+            "visible": 30,
+            "correct": 29,
+            "missed": 1,
+            "observed": 35,
+            "delay_ms": 16.799640090702226,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20183,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "6f336a483967ca9ca01a45b06bc59ef7c335cb85a5082c0912a4560200879805",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.397202117533355,
+            "visible": 22,
+            "correct": 22,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 4.556437600644115,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20184,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "7a7e77ed4783ff5e69e9bb1542eb0d06600ebfacea726d9d7e76c290b685c7a8",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20185,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "9d7ae8638f1b58ae18e357f25ef9f493b1b5fbb96ef1043285e48acc005b7cf8",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.43494677247108987,
+            "visible": 29,
+            "correct": 29,
+            "missed": 0,
+            "observed": 32,
+            "delay_ms": 5.726972600826441,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20186,
+        "scene": "clutter",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "5c66b117ca25a440319979cf2a48dfd5edf92e313aa59178bdac8a5518e156c4",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.48378138732356,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 29,
+            "delay_ms": 5.766800282919704,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20187,
+        "scene": "straight",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "aa921ba0bf69b1d2998f20153899d7058d64ef4e84712900ad6ca69b887975dd",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4785476410570603,
+            "visible": 24,
+            "correct": 24,
+            "missed": 0,
+            "observed": 30,
+            "delay_ms": 0.8010649251707358,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20188,
+        "scene": "left",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "3d0fbf63a4ac0089d4b71de35c270c4b9b3ed422865a4d18f85ff9ad166d6489",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.33302066864784424,
+            "visible": 20,
+            "correct": 20,
+            "missed": 0,
+            "observed": 27,
+            "delay_ms": 9.893488911387859,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20189,
+        "scene": "empty",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "0c7784025956d4967b631f7643f362748354d144d952f1521ead3b989924dbba",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20190,
+        "scene": "right",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "97a3b9c66739ac9c02e346e8414a71603289693910f89bd52c696c7999dbc2f5",
+            "passed": true,
+            "coverage": 0.9545454545454546,
+            "p95": 0.39098862276003293,
+            "visible": 22,
+            "correct": 21,
+            "missed": 1,
+            "observed": 30,
+            "delay_ms": 16.668188046249423,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20191,
+        "scene": "occlusion",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "04cbb6bdbd379dd90d81eb0d9a467a53048e363748a246d0b166cfab57f59bbd",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.4751759966830554,
+            "visible": 19,
+            "correct": 19,
+            "missed": 0,
+            "observed": 31,
+            "delay_ms": 13.540124578430458,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20192,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "35a25755561f9fe2bbe0ec5a10fdeedfc38f1247d9010fbb40b4d0b01ac3fc8b",
+            "passed": true,
+            "coverage": 0.9629629629629629,
+            "p95": 0.3603537447249087,
+            "visible": 27,
+            "correct": 26,
+            "missed": 1,
+            "observed": 34,
+            "delay_ms": 16.975940788971577,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20193,
+        "scene": "straight",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "d3f2808be96480329a3c19f06e2b585cd9ad43968cff299b97d333e11847b4d4",
+            "passed": true,
+            "coverage": 0.9523809523809523,
+            "p95": 0.569293923482899,
+            "visible": 21,
+            "correct": 20,
+            "missed": 1,
+            "observed": 26,
+            "delay_ms": 10.318259462320235,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20194,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "8688e782f116cd78d31e8319a183873204a45469de938409fb58abd3d8a77228",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20195,
+        "scene": "left",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "603e79a056aa053ae8e034e380ce0903135e638c0583742467f0025648eeaf03",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.38619248552191465,
+            "visible": 30,
+            "correct": 30,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 3.4535607790283085,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20196,
+        "scene": "right",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "f02d8d1405a68ee97ba9957b623dd37f978bf447f154fbee5c2e9c3f82fa01b6",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.6639353213145099,
+            "visible": 20,
+            "correct": 20,
+            "missed": 0,
+            "observed": 30,
+            "delay_ms": 1.0891909091341745,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20197,
+        "scene": "occlusion",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "aa7f840b9188ed3d015544f173fbc23f1def88aa1cb9899bdf2107a6bdfc586d",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.5474663889200474,
+            "visible": 24,
+            "correct": 24,
+            "missed": 0,
+            "observed": 35,
+            "delay_ms": 9.03526758675638,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20198,
+        "scene": "clutter",
+        "night": true,
+        "results": {
+          "strong": {
+            "video_sha256": "4d0120fbef49b3c3b69ab80beff57e277701302051efeb617a55db1d7b03b65b",
+            "passed": true,
+            "coverage": 1.0,
+            "p95": 0.36843350127245583,
+            "visible": 21,
+            "correct": 21,
+            "missed": 0,
+            "observed": 36,
+            "delay_ms": 3.742595814804628,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "seed": 20199,
+        "scene": "empty",
+        "night": false,
+        "results": {
+          "strong": {
+            "video_sha256": "53f6870ffa3bedbac91f2cbc4624ede04be4d7a3ce46f37328df1d9d03f2bb01",
+            "passed": true,
+            "coverage": null,
+            "p95": null,
+            "visible": 0,
+            "correct": 0,
+            "missed": 0,
+            "observed": 0,
+            "delay_ms": null,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      }
+    ]
+  }
 }
