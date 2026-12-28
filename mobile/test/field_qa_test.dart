@@ -22,6 +22,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("相簿"), findsOneWidget);
     expect(find.text("檔案"), findsOneWidget);
+    await tester.tapAt(const Offset(12, 12));
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
   for (final size in [
     const Size(320, 640),

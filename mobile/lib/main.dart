@@ -202,6 +202,7 @@ class _PracticeState extends State<Practice> {
   VideoPlayerController? video;
   List<Sample> points = [];
   bool busy = false;
+  bool selecting = false;
   int? error;
   Future<Directory> get folder async => Directory(
     '${(await getApplicationDocumentsDirectory()).path}/shots',
@@ -296,6 +297,7 @@ class _PracticeState extends State<Practice> {
     if (busy) return;
     setState(() {
       busy = true;
+      selecting = source != null;
       error = null;
     });
     VideoPlayerController? next;
@@ -314,6 +316,8 @@ class _PracticeState extends State<Practice> {
         file = saved;
       } else {
         final picked = await pick(source!);
+        if (!mounted) return;
+        setState(() => selecting = false);
         if (picked == null) return;
         file = File(
           '${(await folder).path}/${DateTime.now().millisecondsSinceEpoch}.mp4',
@@ -549,7 +553,7 @@ class _PracticeState extends State<Practice> {
                               ),
                             ),
                           ),
-                        if (busy)
+                        if (busy && !selecting)
                           const ColoredBox(
                             color: Colors.black54,
                             child: Center(child: CircularProgressIndicator()),
@@ -564,7 +568,7 @@ class _PracticeState extends State<Practice> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    busy
+                    busy && !selecting
                         ? t(4)
                         : v == null
                         ? t(7)
