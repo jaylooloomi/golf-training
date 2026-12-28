@@ -2,6 +2,7 @@ import SwiftUI
 import AVFoundation
 
 struct CameraView: View {
+    @Environment(\.appLanguage) private var lang
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
     @Environment(\.openURL) private var openURL
@@ -10,29 +11,32 @@ struct CameraView: View {
     @State private var attempt = 0
     @State private var limit = 120
     var body: some View {
-        VStack(spacing: 16) {
-            HStack {
+        VStack(spacing: 10) {
+            HStack(spacing: 4) {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").frame(width: 44, height: 44)
-                }.accessibilityLabel("結束練習")
-                .disabled(camera.status == "已偵測擊球" && camera.failure == nil)
-                Spacer()
-                Text("\(library.club)    /    \(camera.count) 桿").font(.headline.monospacedDigit())
-                Spacer()
-                Text(camera.rate == 0 ? "準備中" : "\(camera.rate) fps")
-                    .font(.caption.monospacedDigit()).foregroundStyle(Ink.dim)
-            }
+                }.accessibilityLabel(lang.text(.end))
+                .disabled(camera.status == CopyKey.detected.rawValue && camera.failure == nil)
+                Text("\(lang.display(library.club))  /  \(lang.shots(camera.count))")
+                    .font(.headline.monospacedDigit()).compactLine().frame(maxWidth: .infinity)
+                Text(camera.rate == 0 ? lang.text(.preparing) : "\(camera.rate) fps")
+                    .font(.caption.monospacedDigit()).foregroundStyle(Ink.dim).compactLine()
+                    .frame(width: 68, alignment: .trailing)
+                LanguageButton()
+            }.frame(height: 44)
             if let failure = camera.failure {
                 Spacer()
                 Image(systemName: "video.slash").font(.largeTitle).foregroundStyle(Ink.lime)
-                Text(library.error ?? failure.localizedDescription)
+                    .accessibilityHidden(true)
+                StableParagraph(key: CopyKey(rawValue: library.error ?? failure.rawValue) ?? .genericError,
+                                alignment: .center)
                     .multilineTextAlignment(.center).padding(.horizontal, 12)
                 if failure == .denied, let settings = URL(string: UIApplication.openSettingsURLString) {
-                    Button("開啟設定") { openURL(settings) }.buttonStyle(Action(primary: true))
+                    Button(lang.text(.settings)) { openURL(settings) }.buttonStyle(Action(primary: true))
                 }
-                Button("再試一次") { restart(limit) }.buttonStyle(Action())
+                Button(lang.text(.retry)) { restart(limit) }.buttonStyle(Action())
                 if limit > 60, failure != .denied {
-                    Button("改用 60 fps") { restart(60) }.buttonStyle(Action())
+                    Button(lang.text(.use60)) { restart(60) }.buttonStyle(Action())
                 }
                 Spacer()
             } else {
@@ -44,10 +48,12 @@ struct CameraView: View {
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 24))
                 HStack(spacing: 8) {
-                    Circle().fill(camera.status == "已偵測擊球" ? Ink.trace : Ink.lime).frame(width: 9, height: 9)
-                    Text(camera.status).font(.headline)
-                }
-                Text("保持手機直立，將白球對準下方圓圈。\n每次擊球後會自動存檔，請等待提示再繼續。")
+                    Circle().fill(camera.status == CopyKey.detected.rawValue ? Ink.trace : Ink.lime)
+                        .frame(width: 9, height: 9).accessibilityHidden(true)
+                    Text(lang.display(camera.status)).font(.headline).compactLine()
+                        .frame(width: 170, alignment: .leading)
+                }.frame(height: 28)
+                StableParagraph(key: .cameraHint, alignment: .center)
                     .multilineTextAlignment(.center).font(.footnote).foregroundStyle(Ink.dim)
                 Spacer(minLength: 0)
             }
@@ -77,6 +83,7 @@ struct CameraView: View {
 }
 
 private struct TargetGuide: View {
+    @Environment(\.appLanguage) private var lang
     var body: some View {
         GeometryReader { geo in
             let x = geo.size.width / 2
@@ -86,7 +93,7 @@ private struct TargetGuide: View {
                 path.addLine(to: CGPoint(x: x, y: y - 22))
             }.stroke(.white.opacity(0.72), style: StrokeStyle(lineWidth: 1, dash: [6, 6]))
             Circle().stroke(Ink.lime, lineWidth: 2).frame(width: 42, height: 42).position(x: x, y: y)
-            Text("目標線").font(.caption2).padding(6).background(.black.opacity(0.5), in: Capsule())
+            Text(lang.text(.target)).font(.caption2).compactLine().frame(width: 72, height: 26).background(.black.opacity(0.5), in: Capsule())
                 .position(x: x, y: geo.size.height * 0.24)
         }
     }
@@ -107,7 +114,7 @@ private struct Preview: UIViewRepresentable {
     func updateUIView(_ view: Surface, context: Context) {
         guard rate > 0 else { return }
         if view.preview.session !== session { view.preview.session = session }
-        if let link = view.preview.connection, link.isVideoRotationAngleSupported(90) {
+        if let link = view.preview.connection, link.videoRotationAngle != 90, link.isVideoRotationAngleSupported(90) {
             link.videoRotationAngle = 90
         }
     }

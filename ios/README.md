@@ -19,6 +19,12 @@ xcodebuild -project ios/GolfTraining.xcodeproj -scheme GolfTraining \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
+## 語言切換
+
+首頁、練習紀錄、拍攝、回放與配樂面板都可點地球圖示切換「繁體中文」、「English」、「日本語」或「한국어」。初次開啟使用繁體中文，之後沿用上次選擇。切換語言時保留已選球桿、篩選、聲音設定與進行中的錄影或回放。
+
+App 內的操作提示、錯誤、日期、標籤和 VoiceOver 文字跟隨這項偏好。iOS 依系統或系統設定中的 App 語言顯示相機權限提示、主畫面名稱及系統選擇器。這些系統文字不受 App 內的即時切換控制。相關文案位於 `Resources/*.lproj/InfoPlist.strings`。
+
 ## 練習配樂與環境音
 
 點首頁或回放頁的喇叭，開啟聲音或點選曲名開始試聽。背景配樂與林間微風可獨立調音量，任一滑桿調到零可單獨停用。初次安裝靜音，選曲及音量儲存在裝置。音訊遵循 iPhone 靜音模式，拍攝及進入背景時暫停，回放時音樂不隨影片變速。詳見 [評選紀錄](../reports/music.md)。
@@ -41,20 +47,21 @@ xcodebuild -project ios/GolfTraining.xcodeproj -scheme GolfTraining \
 
 ```bash
 mkdir -p .build
-swiftc ios/GolfTraining/Timeline.swift ios/GolfTraining/Storage.swift ios/GolfTraining/ListeningOptions.swift ios/Tests/main.swift -o .build/check-timeline
+swiftc ios/GolfTraining/Timeline.swift ios/GolfTraining/Storage.swift ios/GolfTraining/ListeningOptions.swift ios/GolfTraining/Localization.swift ios/Tests/main.swift -o .build/check-timeline
 .build/check-timeline
 swiftc -frontend -parse ios/GolfTraining/*.swift
 swiftc -typecheck -import-objc-header ios/GolfTraining/Bridge.h \
   ios/GolfTraining/Timeline.swift ios/GolfTraining/Tracker.swift
 ```
 
-`Tests/main.swift` 使用時間戳與關鍵影格標記測試連續兩次擊球的錄影切點、重複時間戳拒絕、掉格後的逐格定位、JSON 還原與含記憶體填充的 90 度旋轉。共用 Swift／C++ 追蹤結果由上層 `make parity` 比對。這些測試不涵蓋 iOS 系統解碼器、相機、硬體編碼器或 SwiftUI 互動。
+`Tests/main.swift` 使用時間戳與關鍵影格標記測試連續兩次擊球的錄影切點、重複時間戳拒絕、掉格後的逐格定位、JSON 還原與含記憶體填充的 90 度旋轉。測試也會核對四種語言的偏好儲存、錯誤訊息、數字格式與舊紀錄的名稱轉換。共用 Swift／C++ 追蹤結果由上層 `make parity` 比對。這些測試不涵蓋 iOS 系統解碼器、相機、硬體編碼器或 SwiftUI 互動。
 
 在 Mac 上可執行 `make check-swift check-apple`，測試設定與儲存邏輯，並透過 AVFoundation 讀取六段內建影片，以沙盒真值評分。
 
 在 Xcode 選擇 iPhone 模擬器後按 ⌘U，可在 App 裡執行 `GolfTrainingTests`。GitHub Actions 也會在更新 iOS 程式或測試素材時執行這組測試。
 
 - 逐段分析六段影片，核對球心及擊球時間，重讀並刪除測試紀錄，確認空揮不留紀錄。只有 XCTest 套件會載入 `viewer/data.js` 的答案。
+- 在 320 與 390 點寬的首頁和回放頁依序切換繁中、英、日、韓，再切回繁中。每頁各量測 12 個元件，位置與尺寸容許差為 0.5 點。
 - 讀取五首配樂及環境音，檢查解碼長度與音量峰值。
 - 匯入損壞的影片，確認 App 回報錯誤、清除暫存且不新增紀錄。
 - 用模擬事件檢查權限拒絕、錄影中斷後重啟，以及先關閉相機、後完成存檔的情況。前一輪的錯誤仍會提示，但不應中斷下一輪。
@@ -63,6 +70,7 @@ swiftc -typecheck -import-objc-header ios/GolfTraining/Bridge.h \
 
 實機驗收仍需逐項記錄機型、OS、設定及結果。
 
+- [ ] 拍攝中切換語言，確認錄影不中斷且檔案完整。試用 VoiceOver、長文字與放大字體，確認按鈕可辨識、顯示正確，重開後仍保留偏好。
 - [ ] 試聽五首曲目與環境音，確認靜音開關、音量記憶、來電、切換背景、拍攝暫停與匯出原音。
 - [ ] 六段沙盒影片與桌面結果比對，確認直式、影片旋轉、擊球時刻及球心對齊。
 - [ ] 分別匯入相簿及檔案，測試取消、無擊球、損壞、超時與權限拒絕。

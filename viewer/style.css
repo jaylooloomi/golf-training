@@ -52,7 +52,7 @@ nav { display:grid; grid-template-rows:repeat(6,1fr); gap:6px; margin:15px -8px 
 .layers i { width:20px; height:3px; border-radius:4px; display:grid; place-content:center }
 .line { background:#ff574d }
 .dot:before { content:""; width:9px; height:9px; background:var(--green); border-radius:100% }
-.cross:before { content:"×"; font:24px/1 Arial; color:var(--orange) }
+.cross:before { content:"×"; font:18px/1 Arial; color:var(--orange) }
 .layers input { appearance:none; position:relative; margin-left:auto; width:35px; height:21px; background:#47514d; border-radius:15px }
 .layers input:checked { background:var(--lime) }
 .layers input:before { content:""; background:#fff; width:15px; height:15px; border-radius:50%; position:absolute; top:3px; left:3px; transition:transform .16s }
@@ -96,12 +96,12 @@ video,#overlay { position:absolute; inset:0; width:100%; height:100%; object-fit
 #value .unit { font-size:.55em; margin-left:3px; color:var(--muted) }
 #strip { display:flex; gap:1.5px; margin:18px 0 8px; height:28px }
 #strip button { flex:1; border-radius:2px; background:#43524d; position:relative }
-#strip .hit,.legend span:first-child:before { background:var(--green) }
-#strip .miss,.legend span:nth-child(2):before { background:var(--orange) }
-#strip .error,.legend span:last-child:before { background:var(--coral) }
+#strip .hit,.legend>span:first-child:before { background:var(--green) }
+#strip .miss,.legend>span:nth-child(2):before { background:var(--orange) }
+#strip .error,.legend>span:last-child:before { background:var(--coral) }
 #strip button:hover,#strip button.active { outline:2px solid white; z-index:1; outline-offset:1px }
 .legend { justify-content:space-between; font-size:12px; color:var(--muted) }
-.legend span:before { content:""; display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; vertical-align:1px }
+.legend>span:before { content:""; display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; vertical-align:1px }
 .legend b { color:var(--ink); font-weight:500 }
 dl { margin:18px 0 10px; border-top:1px solid var(--border); padding-top:8px }
 dl>div { justify-content:space-between; padding:6px 0; gap:10px }
@@ -110,7 +110,7 @@ dd { font-size:15px; font-weight:500 }
 #locate { width:100%; background:#23312c; border:1px solid #364842; border-radius:9px; padding:10px; justify-content:center; margin-top:auto; font-size:14px }
 #locate:hover { background:#2c3d36 }
 #locate.problem { color:var(--orange) }
-table { width:100%; margin:10px 0; border-collapse:collapse; text-align:right; font-size:14px }
+table { table-layout:fixed; width:100%; margin:10px 0; border-collapse:collapse; text-align:right; font-size:14px }
 th { font-weight:400; text-align:left; color:var(--muted) }
 td,th { padding:5px 0 }
 thead th { font-size:12px }
@@ -136,9 +136,9 @@ dialog form button { position:absolute; right:20px; top:16px; font-size:26px; pa
 .channel { display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; border-top:1px solid var(--border); margin-top:20px; padding-top:18px }
 .channel label { display:flex; align-items:center; gap:9px; font-weight:500 }
 .channel svg { width:19px; fill:none; stroke:var(--lime); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
-.channel select,.channel span { font-size:14px }
+.channel select,.channel>span { font-size:14px }
 .channel select { border:1px solid #394842; border-radius:8px; background:#222e29; padding:7px 10px }
-.channel span { color:var(--muted) }
+.channel>span { color:var(--muted) }
 .volume { grid-column:1/-1; display:flex; gap:12px; align-items:center; font-size:14px }
 .volume input { accent-color:var(--lime); flex:1; height:30px; min-width:0 }
 .volume output { text-align:right; width:44px }
@@ -221,4 +221,88 @@ dialog form button { position:absolute; right:20px; top:16px; font-size:26px; pa
   .layers i,.stamp small { display:none }
   .clock { max-width:55px }
   .actions button { width:32px }
+}
+
+/* Give controls stable slots across all four writing systems. */
+html:lang(ja),#languages button:lang(ja) { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans CJK JP",sans-serif }
+html:lang(ko),#languages button:lang(ko) { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif }
+header h1 { white-space:nowrap }
+#help { width:84px; margin-left:12px }
+#soundSettings { width:98px }
+#soundSettings svg { margin-left:auto }
+#locale { position:relative; z-index:5; margin-left:12px }
+#language { justify-content:center; width:40px; height:40px; border-radius:10px; color:var(--muted) }
+#language svg { stroke-width:1.55 }
+#language:hover,#language[aria-expanded=true] { background:#263328; color:var(--lime) }
+#languages { position:absolute; right:0; top:calc(100% + 8px); width:174px; padding:6px; border-radius:14px; border:1px solid #3b4a44; background:#18211e; box-shadow:0 10px 34px #02060599 }
+#languages button { width:100%; padding:0 12px; height:42px; border-radius:9px; justify-content:space-between; font-size:14px }
+#languages button:hover { background:#23322d }
+#languages button[aria-pressed=true] { background:#2c3924; color:var(--lime) }
+#languages button[aria-pressed=true]::after { content:""; width:9px; height:5px; border-left:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(-45deg) }
+#languages button:focus-visible { outline-offset:-2px }
+#result { text-align:center; width:70px }
+#value.empty { font-size:32px }
+#modelNote { min-height:calc(3.4em + 15px) }
+.stamp { width:280px; justify-content:space-between }
+#observation { text-align:center; min-width:128px }
+.legend { display:grid; grid-template-columns:repeat(3,1fr) }
+.legend>span:nth-child(2) { text-align:center }
+.legend>span:last-child { text-align:right }
+.layers label,.scene,#metric,dd,dt,#locate,td,th,#threshold { white-space:nowrap }
+.channel { grid-template-columns:1fr 186px }
+.channel>span { text-align:right }
+.channel select { width:100%; min-width:0 }
+#soundInfo { min-height:3.4em }
+dialog[aria-labelledby="guide"] { width:min(90vw,490px); height:min(88dvh,640px) }
+dialog[aria-labelledby="guide"] h2 { padding-right:32px }
+@media (max-width:980px) {
+  nav { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:none; overflow:visible }
+  .scene { position:relative; padding:6px 20px 6px 4px; font-size:13px }
+  .state { position:absolute; right:5px; width:14px }
+  .layers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+  .layers label { min-width:0; white-space:nowrap }
+  .layers input { flex:none }
+  #modelNote { font-size:12px; min-height:calc(5.1em + 14px) }
+}
+@media (max-width:730px) {
+  #soundSettings { width:86px }
+  #locale { margin-left:6px }
+  #help { width:74px; margin-left:6px }
+  nav { grid-template-columns:repeat(3,minmax(0,1fr)); padding:0 }
+  .scene { height:37px; padding-right:24px; padding-left:6px }
+  .state { right:8px }
+  .stage { height:clamp(310px,100dvh - 344px,660px) }
+  .layers { gap:12px }
+  #modelNote { min-height:calc(3.4em + 14px) }
+  .stamp { width:258px }
+}
+@media (max-width:550px) {
+  #help { width:36px; margin-left:1px; justify-content:center }
+  #help span { display:none }
+  #help svg { width:21px }
+}
+@media (max-width:490px) {
+  h1 { display:none }
+}
+@media (max-width:448px) {
+  .layers { gap:9px }
+  .layers label { font-size:12px }
+  .layers i { display:none }
+  .channel { grid-template-columns:1fr 165px }
+  .channel select,.channel label,.channel>span { font-size:13px }
+  .channel select { padding:8px 4px }
+  .channel label { gap:5px }
+  #soundInfo { min-height:5.1em }
+}
+@media (max-width:378px) {
+  #soundSettings { width:31px }
+  #soundSettings span { display:none }
+  .scene { font-size:12px; padding:6px 17px 6px 1px }
+  .state { right:3px; width:13px }
+  .layers { gap:8px }
+  .layers label { font-size:11px; gap:3px }
+  .stamp { width:145px }
+  .channel { grid-template-columns:1fr 164px; gap:6px }
+  .channel label svg { display:none }
+  #modelNote { min-height:calc(5.1em + 14px) }
 }

@@ -1,0 +1,2 @@
+"CFBundleDisplayName" = "球道筆記";
+"NSCameraUsageDescription" = "偵測白球離開球座，將每次擊球前後的影像保存在此裝置。";

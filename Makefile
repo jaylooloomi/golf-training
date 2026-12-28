@@ -35,7 +35,7 @@ parity: .build/replay
 .PHONY: check-swift check-apple
 check-swift:
 	mkdir -p .build
-	$(SWIFTC) ios/GolfTraining/Timeline.swift ios/GolfTraining/Storage.swift ios/GolfTraining/ListeningOptions.swift ios/Tests/main.swift -o .build/check-timeline
+	$(SWIFTC) ios/GolfTraining/Timeline.swift ios/GolfTraining/Storage.swift ios/GolfTraining/ListeningOptions.swift ios/GolfTraining/Localization.swift ios/Tests/main.swift -o .build/check-timeline
 	.build/check-timeline
 
 check-apple: .build/replay

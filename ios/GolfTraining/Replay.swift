@@ -3,6 +3,7 @@ import SwiftUI
 
 struct Replay: View {
     let shot: Shot
+    @Environment(\.appLanguage) private var lang
     @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
     @StateObject private var playback = Playback()
@@ -10,75 +11,84 @@ struct Replay: View {
     @State private var confirm = false
     private var index: Int { shot.index(at: playback.time) }
 
+    private var frameLabel: String { lang.format(.frameNumber, index + 1, shot.frames.count) }
+
     var body: some View {
-        VStack(spacing: 14) {
-            HStack {
+        VStack(spacing: 9) {
+            HStack(spacing: 0) {
                 Button { dismiss() } label: {
-                    Image(systemName: "chevron.left").frame(width: 40, height: 40)
-                }.accessibilityLabel("返回")
-                Text("\(shot.demo?.rawValue ?? shot.source.rawValue)   /   \(shot.club)").font(.headline)
-                Spacer()
-                SoundButton()
+                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                }.accessibilityLabel(lang.text(.back)).layoutProbe("back")
+                Text("\(lang.display(shot.demo?.rawValue ?? shot.source.rawValue)) / \(lang.display(shot.club))")
+                    .font(.headline).lineLimit(2).minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                LanguageButton().layoutProbe("language")
+                SoundButton().layoutProbe("sound")
                 ShareLink(item: shot.video) {
-                    Image(systemName: "square.and.arrow.up").frame(width: 40, height: 40)
-                }.accessibilityLabel("分享原始影片")
+                    Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44)
+                }.accessibilityLabel(lang.text(.share)).layoutProbe("share")
                 if shot.demo != .empty {
                     Button { confirm = true } label: {
-                        Image(systemName: "trash").frame(width: 40, height: 40)
-                    }.accessibilityLabel("刪除這一桿")
+                        Image(systemName: "trash").frame(width: 44, height: 44)
+                    }.accessibilityLabel(lang.text(.delete))
                 }
-            }
+            }.frame(height: 44)
             Color.black.aspectRatio(shot.aspect, contentMode: .fit)
                 .overlay {
                     MovieSurface(player: playback.player)
                     if trail { Trail(shot: shot, index: index) }
                 }
                 .overlay(alignment: .topLeading) {
-                    Text(shot.demo == .empty ? "正確排除空揮 · 未存檔" : "追蹤 \(shot.tracked) 格").font(.caption.bold().monospacedDigit())
-                        .padding(8).background(.black.opacity(0.64), in: Capsule()).padding(10)
+                    Text(shot.demo == .empty ? lang.text(.dismissed) : lang.frames(shot.tracked, tracked: true))
+                        .font(.caption.bold().monospacedDigit()).compactLine().padding(.horizontal, 8)
+                        .frame(width: 164).frame(height: 32)
+                        .background(.black.opacity(0.64), in: Capsule()).padding(8)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 18))
-                .onTapGesture { playback.toggle(shot) }
-            HStack {
-                Text("\(index + 1) / \(shot.frames.count) 格")
-                Spacer()
-                Text(String(format: "%+.3f 秒", playback.time - shot.impact))
-                Spacer()
-                Button(shot.demo == .empty ? "回到開頭" : "回到擊球") { playback.seek(shot.impact) }.fontWeight(.bold)
-            }.font(.caption.monospacedDigit())
+                .onTapGesture { playback.toggle(shot) }.layoutProbe("movie")
+            HStack(spacing: 4) {
+                Text(frameLabel).compactLine().frame(maxWidth: .infinity, alignment: .leading)
+                Text(lang.format(.seconds, playback.time - shot.impact)).compactLine().frame(width: 76)
+                Button { playback.seek(shot.impact) } label: {
+                    Text(lang.text(shot.demo == .empty ? .goStart : .goImpact)).fontWeight(.bold)
+                        .compactLine().frame(width: 90, height: 44, alignment: .trailing)
+                }
+            }.font(.caption.monospacedDigit()).frame(height: 44).layoutProbe("timing")
             Slider(value: Binding(get: { min(shot.lastTime, max(0, playback.time)) },
                 set: { seconds in playback.seek(shot.frames[shot.index(at: seconds)].time) }),
-                in: 0...max(shot.lastTime, 0.001)).accessibilityLabel("逐格回放")
-            HStack {
+                in: 0...max(shot.lastTime, 0.001)).accessibilityLabel(lang.text(.frameReplay))
+                .accessibilityValue(frameLabel).layoutProbe("scrubber")
+            HStack(spacing: 0) {
                 Button { trail.toggle() } label: {
                     Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                        .foregroundStyle(trail ? Ink.trace : Ink.dim).frame(width: 42, height: 44)
-                }.accessibilityLabel(trail ? "隱藏紅線" : "顯示紅線")
-                Spacer()
+                        .foregroundStyle(trail ? Ink.trace : Ink.dim).frame(width: 44, height: 44)
+                }.accessibilityLabel(lang.text(trail ? .hideTrace : .showTrace)).layoutProbe("trail")
+                Spacer(minLength: 2)
                 Button { step(-1) } label: {
-                    Image(systemName: "backward.frame.fill").frame(width: 42, height: 44)
-                }.accessibilityLabel("上一格")
+                    Image(systemName: "backward.frame.fill").frame(width: 44, height: 44)
+                }.accessibilityLabel(lang.text(.previous)).layoutProbe("previous")
                 Button { playback.toggle(shot) } label: {
                     Image(systemName: playback.playing ? "pause.fill" : "play.fill")
                         .frame(width: 52, height: 52).foregroundStyle(Ink.base).background(Ink.lime, in: Circle())
-                }.accessibilityLabel(playback.playing ? "暫停" : "播放")
+                }.accessibilityLabel(lang.text(playback.playing ? .pause : .play)).layoutProbe("play")
                 Button { step(1) } label: {
-                    Image(systemName: "forward.frame.fill").frame(width: 42, height: 44)
-                }.accessibilityLabel("下一格")
-                Spacer()
+                    Image(systemName: "forward.frame.fill").frame(width: 44, height: 44)
+                }.accessibilityLabel(lang.text(.next)).layoutProbe("next")
+                Spacer(minLength: 2)
                 Menu {
                     ForEach([0.125, 0.25, 0.5, 1.0], id: \.self) { rate in
                         Button(String(format: "%g×", rate)) { playback.setSpeed(Float(rate)) }
                     }
                 } label: {
                     Text(String(format: "%g×", playback.speed)).font(.subheadline.monospacedDigit())
-                        .frame(minWidth: 52, minHeight: 44)
-                }.accessibilityLabel("播放速度")
+                        .compactLine().frame(width: 62, height: 44)
+                }.accessibilityLabel(lang.text(.speed)).layoutProbe("speed")
+                .accessibilityValue(String(format: "%g×", playback.speed))
             }
-            Text("紅線僅標示影像中追蹤到的球。分享會匯出原片。")
+            StableParagraph(key: .traceNote, alignment: .center)
                 .font(.caption).multilineTextAlignment(.center).foregroundStyle(Ink.dim)
         }
-        .padding(.horizontal, 18).padding(.bottom, 8)
+        .padding(.horizontal, 12).padding(.bottom, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Ink.base.ignoresSafeArea())
         .onAppear { playback.open(shot) }
@@ -89,16 +99,16 @@ struct Replay: View {
                 playback.time = shot.lastTime
             }
         }
-        .alert("無法播放這段影片", isPresented: $playback.failed) {
-            Button("返回") { dismiss() }
+        .alert(lang.text(.playError), isPresented: $playback.failed) {
+            Button(lang.text(.back)) { dismiss() }
         }
-        .confirmationDialog("移除此裝置上的影片與追蹤紀錄？", isPresented: $confirm, titleVisibility: .visible) {
-            Button("刪除這一桿", role: .destructive) {
+        .confirmationDialog(lang.text(.confirmDelete), isPresented: $confirm, titleVisibility: .visible) {
+            Button(lang.text(.delete), role: .destructive) {
                 playback.close()
                 dismiss()
                 library.delete(shot)
             }
-            Button("取消", role: .cancel) { }
+            Button(lang.text(.cancel), role: .cancel) { }
         }
     }
 

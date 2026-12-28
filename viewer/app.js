@@ -2,13 +2,24 @@
 
 const $ = id => document.getElementById(id);
 const video = document.querySelector('video');
+const localeKey = 'golfLab.language';
+let language = locales[0];
+try {
+  const stored = localStorage.getItem(localeKey);
+  if (locales.includes(stored)) language = stored;
+} catch { /* Use the default locale when storage is unavailable. */ }
+
+function t(key, ...values) {
+  return strings[key][locales.indexOf(language)].replace(/\{(\d+)\}/g, (_, n) => values[n]);
+}
+
 const scenes = {
-  straight: ['直球', 'M24 32Q19 14 24 5'],
-  left: ['左偏球', 'M24 32Q29 11 9 6'],
-  right: ['右偏球', 'M24 32Q19 11 39 6'],
-  occlusion: ['短暫遮擋', 'M24 32Q21 26 21 23M22 13Q23 7 26 5', '<path d="M8 18h32" stroke-width="5" opacity=".5"/>'],
-  clutter: ['白色干擾物', 'M24 32Q18 14 26 5', '<path d="M11 16h.1M35 22h.1M32 12h.1" stroke-width="4"/>'],
-  empty: ['空揮', 'M7 15Q24 39 41 15']
+  straight: ['M24 32Q19 14 24 5'],
+  left: ['M24 32Q29 11 9 6'],
+  right: ['M24 32Q19 11 39 6'],
+  occlusion: ['M24 32Q21 26 21 23M22 13Q23 7 26 5', '<path d="M8 18h32" stroke-width="5" opacity=".5"/>'],
+  clutter: ['M24 32Q18 14 26 5', '<path d="M11 16h.1M35 22h.1M32 12h.1" stroke-width="4"/>'],
+  empty: ['M7 15Q24 39 41 15']
 };
 const finite = Number.isFinite;
 const format = (n, unit, digits = 1) => finite(n) ? n.toFixed(digits) + unit : '—';
@@ -18,18 +29,16 @@ let source, pending;
 const videoSync = typeof video.requestVideoFrameCallback === 'function';
 
 function makeMenu(cases) {
-  $('total').textContent = cases.length + ' 段影片';
   for (const item of cases) {
-    const [name, path, extras = ''] = scenes[item.scene];
+    const [path, extras = ''] = scenes[item.scene];
     const ok = item.score.passed;
     const button = document.createElement('button');
     button.className = 'scene';
-    button.setAttribute('aria-label', name + (ok ? '，通過' : '，未通過'));
     button.innerHTML = `<svg class="icon" viewBox="0 0 48 38" aria-hidden="true">
       <path d="M6 32 18 8h12l12 24Z" opacity=".23" stroke-width="1"/>
       <path d="${path}"/>${extras}
       <circle cx="24" cy="32" r="2" fill="currentColor"/>
-    </svg>${name}
+    </svg><span></span>
     <svg class="state ${ok ? '' : 'fail'}" viewBox="0 0 20 20" aria-hidden="true">
       <circle cx="10" cy="10" r="8" opacity=".32"/>
       <path d="${ok ? 'M6 10l3 3 5-6' : 'M10 6v4m0 3v.1'}"/>
@@ -80,7 +89,7 @@ function select(item, button) {
   data = item;
   frames = prepareFrames(item);
   const { scene, fps, width, height, truth } = item;
-  $('sceneName').textContent = scenes[scene][0] + (truth.night ? ' · 夜間' : ' · 日間');
+  $('strip').replaceChildren();
   $('format').textContent = width + '×' + height + ' · ' + fps + ' FPS';
   $('overlay').setAttribute('viewBox', `0 0 ${width} ${height}`);
   $('scrub').max = frames.length - 1;
@@ -137,60 +146,58 @@ function report() {
   const delta = empty || !triggers.length ? null :
     Math.min(...triggers.map(t => Math.abs(t - truth.impact))) * 1000;
   const output = frames.find(f => hasPoint(f.pred));
-  $('result').textContent = score.passed ? '通過' : '未通過';
+  $('sceneName').textContent = t(data.scene) + ' · ' + t(truth.night ? 'night' : 'day');
+  $('result').textContent = t(score.passed ? 'pass' : 'fail');
   $('result').classList.toggle('fail', !score.passed);
-  $('metric').textContent = empty ? '空揮測試' : '可見影格命中率';
+  $('metric').textContent = t(empty ? 'emptyTrial' : 'coverage');
+  $('value').classList.toggle('empty', empty);
   if (empty) {
-    $('value').textContent = score.passed ? '無誤報' : '誤報';
-    $('threshold').textContent = '觸發 ' + triggers.length + ' 次，輸出 ' +
-      frames.filter(f => hasPoint(f.pred)).length + ' 個球心';
+    $('value').textContent = t(score.passed ? 'noFalse' : 'falseAlarm');
+    $('threshold').textContent = t('counts', triggers.length, frames.filter(f => hasPoint(f.pred)).length);
   } else {
     $('value').textContent = finite(score.coverage) ? (100 * score.coverage).toFixed(1) : '—';
     if (finite(score.coverage)) $('value').insertAdjacentHTML('beforeend', '<span class="unit">%</span>');
-    $('threshold').textContent = '擊球後 0.5 秒內 · 目標 ≥ 90%';
+    $('threshold').textContent = t('threshold');
   }
   $('distribution').hidden = empty;
   const count = state => frames.filter(f => f.state === state).length;
   $('hits').textContent = count('hit');
   $('misses').textContent = count('miss');
   $('errors').textContent = count('error');
-  $('delta').textContent = empty ? '—' : finite(delta) ? format(delta, ' ms') : '漏偵測';
+  $('delta').textContent = empty ? '—' : finite(delta) ? format(delta, ' ms') : t('undetected');
   $('p95').textContent = format(score.p95, ' px', 2);
-  for (const [key, unit] of [['speed', ' m/s'], ['angle', '°'], ['carry', ' 碼']]) {
+  for (const [key, unit] of [['speed', ' m/s'], ['angle', '°'], ['carry', t('yards')]]) {
     $(key+'Estimate').textContent = format(data.estimate?.[key], unit);
     $(key+'Truth').textContent = format(truth[key], unit);
   }
-  $('modelNote').textContent = empty ? '空揮沒有擊球，不計算彈道數據。' :
-    data.estimate ? '使用已校正的相機參數估算。這組沙盒結果尚未經實機驗證。' : '資料不足，未提供實驗估算。';
-  $('strip').replaceChildren();
-  const names = { hit: '命中', miss: '漏追', error: '偏離', '': '不可辨識' };
+  $('modelNote').textContent = t(empty ? 'noShot' : data.estimate ? 'model' : 'noEstimate');
   for (const frame of frames.filter(f => f.inWindow)) {
-    const mark = document.createElement('button');
-    mark.className = frame.state;
-    mark.title = '第 ' + (frame.index + 1) + ' 格 · ' + names[frame.state];
-    mark.setAttribute('aria-label', mark.title);
-    mark.onclick = () => seek(frame.index);
-    frame.mark = mark;
-    $('strip').append(mark);
+    if (!frame.mark) {
+      frame.mark = document.createElement('button');
+      frame.mark.className = frame.state;
+      frame.mark.onclick = () => seek(frame.index);
+      $('strip').append(frame.mark);
+    }
+    frame.mark.title = t('frame', frame.index + 1) + ' · ' + t(frame.state || 'invisible');
+    frame.mark.setAttribute('aria-label', frame.mark.title);
   }
 
   const first = frames.find(f => f.state === 'miss' || f.state === 'error');
   let target = 0, reason = '';
   if (empty) {
     if (!score.passed) {
-      reason = '首次誤報';
+      reason = t('firstFalse');
       target = Math.min(output?.index ?? Infinity, ...triggers.map(nearest));
     }
   } else if (!finite(delta) || delta > 100 || triggers.length > 1) {
-    reason = !triggers.length ? '漏偵測' : triggers.length > 1 ? '重複觸發' : '觸發超時';
+    reason = !triggers.length ? t('undetected') : t(triggers.length > 1 ? 'repeated' : 'late');
     target = nearest(triggers.length > 1 ? triggers[1] : truth.impact);
   } else if (first) {
-    reason = first.state === 'miss' ? '首次漏追' : '首次偏離';
+    reason = t(first.state === 'miss' ? 'firstMiss' : 'firstError');
     target = first.index;
   } else target = nearest(truth.impact);
   $('locate').classList.toggle('problem', !!reason);
-  $('locate').textContent = reason ? `定位${reason} · 第 ${target + 1} 格` :
-    empty ? '從頭回放' : '定位擊球時刻';
+  $('locate').textContent = reason ? t('locate', reason, t('frame', target + 1)) : t(empty ? 'replay' : 'impact');
   $('locate').onclick = () => {
     if (reason) {
       $('showErrors').checked = true;
@@ -235,9 +242,8 @@ function draw(index) {
   activeMark?.classList.remove('active');
   activeMark = f.mark;
   activeMark?.classList.add('active');
-  const descriptions = { miss:'漏追', error:'偏離', hit:'命中', '':'不可辨識' };
   $('observation').textContent = f.inWindow ?
-    descriptions[f.state] + (finite(f.distance) ? ' · ' + format(f.distance, ' px', 2) : '') : '';
+    t(f.state || 'invisible') + (finite(f.distance) ? ' · ' + format(f.distance, ' px', 2) : '') : '';
 }
 function seek(index) {
   video.pause();
@@ -247,9 +253,9 @@ function seek(index) {
   draw(index);
 }
 function setButton() {
-  const label = video.paused ? '播放' : '暫停';
+  const label = t(video.paused ? 'play' : 'pause');
   $('play').setAttribute('aria-label', label);
-  $('play').title = label + '（空白鍵）';
+  $('play').title = label + ' (' + t('space') + ')';
   $('playIcon').setAttribute('d', video.paused ? 'M6 3 20 12 6 21Z' : 'M5 4h5v16H5ZM14 4h5v16h-5Z');
 }
 function toggle() {
@@ -303,7 +309,7 @@ $('speed').onchange = event => { video.playbackRate = Number(event.target.value)
 for (const id of ['showPath', 'showTruth', 'showErrors']) $(id).onchange = () => draw(current);
 $('help').onclick = () => { video.pause(); $('guide').closest('dialog').showModal(); };
 document.onkeydown = event => {
-  if (!data || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
+  if (!$('languages').hidden || !data || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
   if (event.target.matches('select, input')) return;
   if (event.key === ' ' && event.target.matches('button:focus-visible')) return;
   if (event.key === ' ') toggle();
@@ -317,7 +323,7 @@ if (window.CASES?.length) {
   document.querySelector('main').hidden = false;
   makeMenu(window.CASES);
 } else {
-  $('notice').textContent = '找不到回放資料。請確認已解壓縮完整資料夾，並將 data.js 放在本頁旁。';
+  $('notice').textContent = t('dataError');
   $('notice').hidden = false;
 }
 
@@ -343,7 +349,7 @@ function setupSound() {
     audio.preload = 'none';
     return { key, audio };
   });
-  const hint = $('soundInfo').textContent;
+  let warning;
   let context, unlocked = false;
 
   // iOS can expose read-only media volume. Use a separate gain node per
@@ -364,20 +370,27 @@ function setupSound() {
 
   function warn(channel) {
     if (settings.muted || !settings[channel.key] || document.hidden) return;
-    const label = channel.key === 'music' ? '背景音樂' : '環境音';
-    $('soundInfo').textContent = label + '無法播放，請確認音檔和瀏覽器播放權限。';
+    warning = channel.key;
+    labels();
     $('soundInfo').classList.add('warning');
     if (!document.querySelector('dialog[open]')) $('soundDialog').showModal();
   }
 
-  function refresh() {
+  function labels() {
     const active = unlocked && !settings.muted;
-    const label = active ? '全部靜音' : '開啟聲音';
+    const label = t(active ? 'mute' : 'enableSound');
     $('mute').title = $('soundToggle').textContent = label;
     $('mute').setAttribute('aria-label', label);
     $('mute').classList.toggle('active', active);
     $('soundToggle').classList.toggle('active', active);
-    $('soundInfo').textContent = !settings.music && !settings.ambient ? '兩個音軌的音量皆為 0%，請調高音量。' : hint;
+    $('soundInfo').textContent = warning ? t('soundError', t(warning)) :
+      t(!settings.music && !settings.ambient ? 'silent' : 'soundHint');
+  }
+
+  function refresh() {
+    const active = unlocked && !settings.muted;
+    warning = null;
+    labels();
     $('soundInfo').classList.remove('warning');
     $('track').value = settings.track;
     for (const channel of channels) {
@@ -415,14 +428,83 @@ function setupSound() {
   $('track').onchange = event => update('track', event.target.value);
   for (const { key } of channels) $(key).oninput = event => update(key, Number(event.target.value));
   // Restore sound only from a user gesture, never by autoplay on page load.
-  document.addEventListener('click', () => {
+  document.addEventListener('click', function restore(event) {
+    if (event.target.closest('#locale')) return;
+    document.removeEventListener('click', restore);
     if (unlocked || settings.muted) return;
     unlocked = true;
     refresh();
-  }, { once:true });
+  });
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('pagehide', () => channels.forEach(({audio}) => audio.pause()));
   window.addEventListener('pageshow', refresh);
   refresh();
+  return labels;
 }
-setupSound();
+const soundLabels = setupSound();
+translatePage();
+
+// Translate in place. Never reselect the clip, seek the video or restart audio.
+function translatePage() {
+  document.documentElement.lang = language;
+  document.title = 'Golf Lab · ' + t('title');
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t(node.dataset.text);
+  for (const node of document.querySelectorAll('[data-label]')) {
+    node.setAttribute('aria-label', t(node.dataset.label));
+  }
+  for (const option of $('languages').children) {
+    option.setAttribute('aria-pressed', option.lang === language);
+  }
+  $('language').title = t('language');
+  $('back').title = t('previous') + ' (←)';
+  $('forward').title = t('next') + ' (→)';
+  soundLabels();
+  setButton();
+  if (!data) {
+    $('notice').textContent = t('dataError');
+    return;
+  }
+  $('total').textContent = t('count', window.CASES.length);
+  window.CASES.forEach((item, index) => {
+    const button = $('scenes').children[index];
+    button.querySelector('span').textContent = t(item.scene);
+    button.setAttribute('aria-label', t(item.scene) + ' · ' + t(item.score.passed ? 'pass' : 'fail'));
+  });
+  report();
+  draw(current);
+}
+
+function showLanguages(open) {
+  $('languages').hidden = !open;
+  $('language').setAttribute('aria-expanded', open);
+  if (open) $('languages').querySelector('[aria-pressed=true]').focus({ preventScroll:true });
+}
+$('language').onclick = () => showLanguages($('languages').hidden);
+$('languages').onclick = event => {
+  const option = event.target.closest('button[lang]');
+  if (!option) return;
+  language = option.lang;
+  try { localStorage.setItem(localeKey, language); } catch { /* Session only. */ }
+  translatePage();
+  showLanguages(false);
+  $('language').focus({ preventScroll:true });
+};
+$('locale').onkeydown = event => {
+  if ($('languages').hidden) return;
+  if (event.key === 'Escape') {
+    showLanguages(false);
+    $('language').focus();
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const options = Array.from($('languages').children);
+    const i = options.indexOf(document.activeElement);
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    options[(i + step + options.length) % options.length].focus();
+  } else return;
+  event.preventDefault();
+  event.stopPropagation();
+};
+for (const action of ['pointerdown', 'focusin']) {
+  document.addEventListener(action, event => {
+    if (!$('languages').hidden && !event.target.closest('#locale')) showLanguages(false);
+  });
+}

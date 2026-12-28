@@ -1,3 +1,5 @@
+import SwiftUI
+import UIKit
 import AVFoundation
 import XCTest
 @testable import GolfTraining
@@ -173,3 +175,90 @@ private final class TestRecorder: CaptureEngine {
         send = nil
     }
 }
+
+#if DEBUG
+private final class ControlMeasurements {
+    var frames: [String: CGRect] = [:]
+}
+
+extension HostedTests {
+    @MainActor
+    func testDashboardLanguageSwitch() async throws {
+        try await checkLayout(Dashboard(), ids: [
+            "language", "sound", "history", "scene", "play", "sandbox",
+            "club", "camera", "photos", "files", "guide", "recent"
+        ])
+    }
+
+    @MainActor
+    func testReplayLanguageSwitch() async throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: Demo.empty.file, withExtension: "mp4"))
+        var shot = try await Analyzer.scan(url, club: "D", source: .sandbox)
+        shot.demo = .empty
+        try await checkLayout(Replay(shot: shot), ids: [
+            "back", "language", "sound", "share", "movie", "timing",
+            "scrubber", "trail", "previous", "play", "next", "speed"
+        ])
+    }
+
+    /// Exercise the live preference on a single view tree per width. Coordinates
+    /// are relative to the page, independent of the simulator's safe area.
+    @MainActor
+    private func checkLayout<Page: View>(_ page: Page, ids: [String]) async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let library = Library()
+        let sound = Soundscape()
+        let suite = "layout-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        for width in [CGFloat(320), CGFloat(390)] {
+            AppLanguage.zhHant.save(to: defaults)
+            let reader = ControlMeasurements()
+            let root = page
+                .environmentObject(library)
+                .environmentObject(sound)
+                .liveLanguage()
+                .defaultAppStorage(defaults)
+                .environment(\.measuringControls, true)
+                .frame(width: width, height: 720)
+                .coordinateSpace(name: "practiceLayout")
+                .onPreferenceChange(LayoutProbeKey.self) { reader.frames = $0 }
+            let host = UIHostingController(rootView: root)
+            let window = UIWindow(windowScene: scene)
+            window.rootViewController = host
+            window.isHidden = false
+            defer {
+                window.isHidden = true
+                window.rootViewController = nil
+            }
+            var baseline: [String: CGRect] = [:]
+            for language in [AppLanguage.zhHant, .en, .ja, .ko, .zhHant] {
+                language.save(to: defaults)
+                let prefix = language.rawValue + "/"
+                let timeout = Date().addingTimeInterval(8)
+                while Date() < timeout {
+                    host.view.layoutIfNeeded()
+                    if ids.allSatisfy({ reader.frames[prefix + $0] != nil }) { break }
+                    try await Task.sleep(nanoseconds: 30_000_000)
+                }
+                // Allow a deferred layout pass (including menus and PhotosPicker).
+                try await Task.sleep(nanoseconds: 80_000_000)
+                for id in ids {
+                    let key = prefix + id
+                    let frame = try XCTUnwrap(reader.frames[key], "Missing " + key)
+                    XCTAssertGreaterThan(frame.height, 0, key)
+                    XCTAssertGreaterThanOrEqual(frame.minX, -0.5, key)
+                    XCTAssertLessThanOrEqual(frame.maxX, width + 0.5, key)
+                    let ref = baseline[id] ?? frame
+                    baseline[id] = ref
+                    XCTAssertEqual(frame.minX, ref.minX, accuracy: 0.5, key)
+                    XCTAssertEqual(frame.minY, ref.minY, accuracy: 0.5, key)
+                    XCTAssertEqual(frame.width, ref.width, accuracy: 0.5, key)
+                    XCTAssertEqual(frame.height, ref.height, accuracy: 0.5, key)
+                }
+                print("Layout verified", width, language.rawValue, ids.count, "controls")
+            }
+        }
+    }
+}
+#endif

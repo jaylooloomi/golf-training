@@ -99,73 +99,95 @@ final class Soundscape: ObservableObject {
 
 struct SoundButton: View {
     @EnvironmentObject private var sound: Soundscape
+    @Environment(\.appLanguage) private var lang
     @State private var panel = false
     var body: some View {
         Button { panel = true } label: {
             Image(systemName: sound.options.enabled ? "speaker.wave.2.fill" : "speaker.slash")
-                .frame(width: 40, height: 44)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
         }
-        .accessibilityLabel("練習配樂與音量")
-        .sheet(isPresented: $panel) { SoundPanel(sound: sound) }
+        .accessibilityLabel(lang.text(.volume))
+        .sheet(isPresented: $panel) { SoundPanel(sound: sound).liveLanguage() }
     }
 }
 
 struct SoundPanel: View {
     @ObservedObject var sound: Soundscape
+    @Environment(\.appLanguage) private var lang
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("開啟聲音", isOn: $sound.options.enabled)
-                    SliderRow(title: "背景音樂", icon: "music.note", level: $sound.options.music)
-                    SliderRow(title: "林間微風", icon: "wind", level: $sound.options.air)
+                    Toggle(isOn: $sound.options.enabled) {
+                        Text(lang.text(.soundOn)).compactLine()
+                    }.frame(height: 44)
+                    SliderRow(title: lang.text(.musicLevel), icon: "music.note", level: $sound.options.music)
+                    SliderRow(title: lang.text(.airLevel), icon: "wind", level: $sound.options.air)
                 } footer: {
-                    if let problem = sound.problem { Text(problem).foregroundStyle(.orange) }
-                    else { Text("可單獨播放風聲和鳥鳴。錄影或離開 App 時暫停，聲音不會加入匯出的影片。") }
+                    if sound.problem != nil { StableParagraph(key: .audioError).foregroundStyle(.orange) }
+                    else { StableParagraph(key: .audioNote) }
                 }
-                Section("情境音樂") {
+                Section {
                     ForEach(Track.allCases, id: \.self) { track in
-                        Button {
-                            sound.options.track = track
-                            if sound.options.music == 0 { sound.options.music = 0.32 }
-                            sound.options.enabled = true
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(track.title).foregroundStyle(.primary)
-                                    Text(track.description).font(.caption).foregroundStyle(Ink.dim)
-                                }
-                                Spacer()
-                                if track == sound.options.track {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Ink.lime)
-                                }
-                            }
-                        }.buttonStyle(.plain)
+                        trackButton(track)
                     }
+                } header: {
+                    Text(lang.text(.tracks)).compactLine().frame(height: 20)
                 }
             }
             .scrollContentBackground(.hidden).background(Ink.base)
-            .navigationTitle("練習配樂")
+            .navigationTitle(lang.text(.music))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("完成") { dismiss() } }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { LanguageButton() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { dismiss() } label: { Text(lang.text(.done)).compactLine().frame(width: 55, height: 44) }
+                }
+            }
         }.tint(Ink.lime).preferredColorScheme(.dark)
+    }
+
+    private func trackButton(_ track: Track) -> some View {
+        let selected = track == sound.options.track
+        return Button {
+            sound.options.track = track
+            if sound.options.music == 0 { sound.options.music = 0.32 }
+            sound.options.enabled = true
+        } label: {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(lang.display(track.title)).foregroundStyle(.primary).compactLine().frame(height: 25)
+                    Text(lang.display(track.description)).font(.caption).foregroundStyle(Ink.dim)
+                        .lineLimit(2).minimumScaleFactor(0.7).frame(height: 34, alignment: .top)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(selected ? Ink.lime : Ink.dim).frame(width: 24)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
 private struct SliderRow: View {
+    @Environment(\.appLanguage) private var lang
     let title: String
     let icon: String
     @Binding var level: Double
     var body: some View {
+        let value = level.formatted(.percent.precision(.fractionLength(0)).locale(lang.locale))
         VStack {
             HStack {
-                Label(title, systemImage: icon)
-                Spacer()
-                Text(level.formatted(.percent.precision(.fractionLength(0)))).monospacedDigit()
-            }
-            Slider(value: $level, in: 0...1, step: 0.01).accessibilityLabel(title)
+                Label(title, systemImage: icon).compactLine()
+                Spacer(minLength: 4)
+                Text(value).monospacedDigit().compactLine().frame(width: 62, alignment: .trailing)
+            }.frame(height: 26).accessibilityHidden(true)
+            Slider(value: $level, in: 0...1, step: 0.01)
+                .accessibilityLabel(title).accessibilityValue(value)
         }
     }
 }

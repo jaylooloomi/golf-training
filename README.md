@@ -4,7 +4,9 @@
 
 **目前進度**　沙盒 1,000 段批次測試及最後 30 段獨立驗收均通過。第 28 段起飛時漏追一格。真實球場與彈道儀對照測試尚未完成。[驗收報告](reports/README.md) · [開發計畫](plan.md) · [iPhone 建置](ios/README.md)
 
-**架設提醒**　請讓強光避開預計球路。另做的逆光壓力測試中，強光居中時通過 29/50 段，移至左側和右側時各通過 50/50 段。[觀看對照影片](reports/backlight.mp4) · [光線與機位校正報告](reports/conditions.md)
+**直射逆光**　同一批 50 段影片從 29 段通過提升至 50 段。1,082 個可評分影格中漏追 4 格。[觀看修正前後對照](reports/backlight.mp4) · [光線與機位校正報告](reports/conditions.md)
+
+**切換語言**　點地球圖示選擇繁體中文、English、日本語或 한국어。iPhone 和瀏覽器各自記住選擇。按鈕與圖示有固定的顯示空間，選擇語言時保留球路、播放進度和配樂。相機權限、分享及相簿等系統介面遵循 iOS 語言設定。
 
 ![沙盒回放，可切換真值、追蹤點與誤差](reports/viewer.png)
 
@@ -41,10 +43,15 @@ python3 -m venv .venv
 python3 -m pip install -r requirements.txt
 make test
 make smoke
-make batch
+python3 -m evaluation.run batch --revision 1
+python3 tests/backlight.py
 make final
 make parity
-python3 tests/publish_report.py
+python3 -m evaluation.run final --revision 1
+make parity PARITY_DIR=runs/final-140000
+python3 tests/publish_report.py --revision 1 --recheck-original
+python3 tests/calibration_sensitivity.py
+make check-swift
 ~~~
 
 | 指令 | 檢查內容 |
@@ -52,10 +59,12 @@ python3 tests/publish_report.py
 | `make test` | 物理、投影、重現性、真值隔離、殘影、連續擊球、240 fps 掉格及評分邊界 |
 | `make smoke` | 20 段基本影片 |
 | `make batch` | 600 段開發、200 段驗證及 200 段保留測試。分組評分，不混用種子 |
-| `make final` | 30 段全新全高清彩色影片，每一段須通過 [驗收規格](evaluation/protocol.md) |
+| `make final` | 重跑原始 30 段全高清彩色影片，每一段須通過 [驗收規格](evaluation/protocol.md) |
 | `make parity` | 將相同解碼影格交給 iOS 專案的 Tracker.swift、Timeline.swift 及 C++，比較事件、時間和球心，另測 90° 旋轉 |
 | `make demo` | 重新輸出六個範例及網頁資料，會更新專案內的示範影片 |
 
 影片、真值、預測和報告分別寫入 `runs/<組別>-<起始種子>/<序號>/` 與該組根目錄。重跑會另存上一份資料。只分析一段直式影片可用 `python3 -m evaluation.predict path/to/clip.mp4`，需先執行 `make`。桌面命令列直接處理已轉正的直式像素，iOS 另支援旋轉中繼資料。
 
-修改演算法後，請保留之前的失敗紀錄。可用 `python3 -m evaluation.run batch --revision 1` 和 `python3 -m evaluation.run final --revision 1` 取得下一組保留與驗收種子，接著執行 `make parity PARITY_DIR=runs/final-140000` 及 `python3 tests/publish_report.py --revision 1`。原始影像生成參數與可見性定義見 [沙盒說明](sandbox/README.md)。
+此版以 `--revision 1` 另取保留組及全新 30 段驗收影片，另存 [新組報告](reports/final-fresh.json)。[原組報告](reports/final.json) 沿用種子 40000 到 40029。[固定影片清單](tests/fixtures/replay-hashes.json) 保存修正前的 50 段強逆光和原始 30 段的 SHA-256，重跑時會比對。若再改動追蹤器，請保留歷次結果並使用下一組未參與開發的種子。原始生成參數與可見性定義見 [沙盒說明](sandbox/README.md)。
+
+網頁排版測試使用 Playwright 與 Chromium。安裝方式見 [測試腳本](tests/viewer_languages.py)，在專案根目錄執行 `python3 tests/viewer_languages.py`。iPhone 介面測試使用 Xcode 的 ⌘U，比對切換語言前後的控制項位置和尺寸。

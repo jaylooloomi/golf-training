@@ -131,3 +131,41 @@ func checkListeningOptions() {
 }
 checkListeningOptions()
 print("PASS: five soundtrack choices, saved levels, mute, camera and interruption policy")
+
+func checkLanguages() {
+    let id = UUID().uuidString
+    let defaults = UserDefaults(suiteName: id)!
+    defer { defaults.removePersistentDomain(forName: id) }
+    defaults.set("unsupported", forKey: AppLanguage.storageKey)
+    precondition(AppLanguage.load(from: defaults) == .zhHant)
+
+    let languages = AppLanguage.allCases
+    precondition(languages.map(\.nativeName) == ["繁體中文", "English", "日本語", "한국어"])
+    precondition(Set(languages.map { $0.text(.appTitle) }).count == 4)
+    let errors: [PracticeError] = [.noVideo, .portrait, .length, .multipleHits, .transform, .noHit,
+                                   .badFrame, .camera, .denied, .disk, .encoding, .hot, .interrupted]
+    let stored = Demo.allCases.map(\.rawValue) + [Source.camera, .sandbox, .file].map(\.rawValue)
+    let labels = stored + Track.allCases.flatMap { [$0.title, $0.description] } + errors.map(\.rawValue)
+    for key in CopyKey.allCases {
+        for language in languages {
+            let value = language.text(key)
+            precondition(!value.isEmpty && value.filter { $0 == "%" }.count == key.rawValue.filter { $0 == "%" }.count)
+        }
+    }
+    for language in languages {
+        language.save(to: defaults)
+        precondition(AppLanguage.load(from: defaults) == language)
+        for label in labels {
+            precondition(CopyKey(rawValue: label) != nil)
+            precondition(language == .zhHant || language.display(label) != label)
+        }
+        precondition(language.display("7I") == "7I")
+        precondition(language.format(.frameNumber, 2, 108).contains("108"))
+        precondition(language.format(.seconds, -0.126).contains("126"))
+        precondition(language.frames(100).contains("100"))
+        precondition(language.frames(1, tracked: true).contains("1"))
+        precondition(language.shots(0).contains("0"))
+    }
+}
+checkLanguages()
+print("PASS: four live languages, display strings, persisted preference, legacy identifiers and errors")

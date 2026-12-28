@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Golf Lab · 擊球追蹤沙盒</title>
+  <title>Golf Lab</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="data.js"></script>
+  <script defer src="strings.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -20,43 +21,57 @@
       </svg>
       Golf Lab
     </div>
-    <h1>擊球追蹤沙盒</h1>
+    <h1 data-text="title"></h1>
     <div class="sound-bar">
-      <button id="mute" title="開啟聲音" aria-label="開啟聲音">
+      <button id="mute">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 9h4l5-4v14l-5-4H3Z"/>
           <path class="silent" d="m16 10 5 5m-5 0 5-5"/>
           <path class="audible" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
         </svg>
       </button>
-      <button id="soundSettings" aria-haspopup="dialog" aria-label="聲音設定">
-        聲音<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      <button id="soundSettings" aria-haspopup="dialog" data-label="soundSettings">
+        <span data-text="sound"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </div>
-    <button id="help" class="plain" aria-haspopup="dialog" aria-label="使用說明">
+    <div id="locale">
+      <button id="language" aria-expanded="false" aria-controls="languages" data-label="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/>
+          <path d="M2.5 12h19M4.7 6a19 19 0 0 0 14.6 0M4.7 18a19 19 0 0 1 14.6 0"/>
+        </svg>
+      </button>
+      <div id="languages" role="group" data-label="language" hidden>
+        <button lang="zh-Hant">繁體中文</button>
+        <button lang="en">English</button>
+        <button lang="ja">日本語</button>
+        <button lang="ko">한국어</button>
+      </div>
+    </div>
+    <button id="help" class="plain" aria-haspopup="dialog" data-label="help">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-.9.4-1 1-1 1.7M12 16h.01"/></svg>
-      使用說明
+      <span data-text="help"></span>
     </button>
   </header>
   <p id="notice" role="alert" hidden></p>
   <main hidden>
     <aside class="sidebar">
       <section>
-        <h2>測試場景 <small id="total"></small></h2>
-        <nav id="scenes" aria-label="測試場景"></nav>
+        <h2><span data-text="scenarios"></span> <small id="total"></small></h2>
+        <nav id="scenes" data-label="scenarios"></nav>
       </section>
       <section class="layers">
-        <h2>回放圖層</h2>
-        <label><i class="line"></i>追蹤軌跡<input type="checkbox" role="switch" id="showPath" checked></label>
-        <label><i class="dot"></i>真值球心<input type="checkbox" role="switch" id="showTruth"></label>
-        <label><i class="cross"></i>漏追與偏離<input type="checkbox" role="switch" id="showErrors" checked></label>
+        <h2 data-text="layers"></h2>
+        <label><i class="line"></i><span data-text="path"></span><input type="checkbox" role="switch" id="showPath" checked></label>
+        <label><i class="dot"></i><span data-text="truth"></span><input type="checkbox" role="switch" id="showTruth"></label>
+        <label><i class="cross"></i><span data-text="errors"></span><input type="checkbox" role="switch" id="showErrors" checked></label>
       </section>
     </aside>
 
     <section class="player">
       <div class="stage">
         <div class="picture">
-          <video muted playsinline preload="auto" aria-label="沙盒模擬擊球影片"></video>
+          <video muted playsinline preload="auto" data-label="video"></video>
           <svg id="overlay" aria-hidden="true">
             <path id="path" fill="none" stroke="#ff453d" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
             <circle id="ball" r="18" fill="none" stroke="#ff453d" stroke-width="6"/>
@@ -65,24 +80,24 @@
           </svg>
         </div>
         <div class="stamp"><span id="sceneName"></span><small id="format"></small></div>
-        <div id="loading" role="status">載入影片中…</div>
+        <div id="loading" role="status" data-text="loading"></div>
         <div id="frame"></div>
         <div id="observation"></div>
-        <p id="videoError" role="alert" hidden>無法載入這段影片。請確認 MP4 與資料檔放在同一資料夾，並使用支援此格式的瀏覽器。</p>
+        <p id="videoError" role="alert" hidden data-text="videoError"></p>
       </div>
       <div class="controls">
         <div class="timeline">
           <span id="impactMark" hidden></span>
-          <input id="scrub" aria-label="逐格時間軸" type="range" min="0" step="1" value="0">
+          <input id="scrub" data-label="timeline" type="range" min="0" step="1" value="0">
         </div>
         <div class="transport">
           <span class="clock"><span id="time"></span> / <span id="duration"></span> s</span>
           <div class="actions">
-            <button id="back" aria-label="上一格" title="上一格（←）"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg></button>
-            <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path id="playIcon" d="M6 3 20 12 6 21Z"/></svg></button>
-            <button id="forward" aria-label="下一格" title="下一格（→）"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+            <button id="back" data-label="previous"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg></button>
+            <button id="play" data-label="play"><svg viewBox="0 0 24 24"><path id="playIcon" d="M6 3 20 12 6 21Z"/></svg></button>
+            <button id="forward" data-label="next"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
           </div>
-          <select id="speed" aria-label="播放速度">
+          <select id="speed" data-label="speed">
             <option value="0.125">0.125×</option>
             <option value="0.25" selected>0.25×</option>
             <option value="0.5">0.5×</option>
@@ -94,32 +109,32 @@
 
     <aside class="report">
       <section>
-        <h2>單桿評分 <span id="result"></span></h2>
+        <h2><span data-text="score"></span> <span id="result"></span></h2>
         <h3 id="metric"></h3>
         <strong id="value"></strong>
         <p id="threshold"></p>
         <div id="distribution">
-          <div id="strip" aria-label="各影格評分，點按可定位"></div>
+          <div id="strip" data-label="strip"></div>
           <div class="legend">
-            <span>命中 <b id="hits"></b></span>
-            <span>漏追 <b id="misses"></b></span>
-            <span>偏離 <b id="errors"></b></span>
+            <span><span data-text="hit"></span> <b id="hits"></b></span>
+            <span><span data-text="miss"></span> <b id="misses"></b></span>
+            <span><span data-text="error"></span> <b id="errors"></b></span>
           </div>
         </div>
         <dl>
-          <div><dt>擊球時間差</dt><dd id="delta"></dd></div>
-          <div><dt>球心誤差 P95</dt><dd id="p95"></dd></div>
+          <div><dt data-text="delta"></dt><dd id="delta"></dd></div>
+          <div><dt data-text="p95"></dt><dd id="p95"></dd></div>
         </dl>
         <button id="locate"></button>
       </section>
       <section class="reference">
-        <h2>彈道數據</h2>
+        <h2 data-text="metrics"></h2>
         <table>
-          <thead><tr><th>項目</th><th>實驗估算</th><th>沙盒真值</th></tr></thead>
+          <thead><tr><th data-text="item"></th><th data-text="estimate"></th><th data-text="groundTruth"></th></tr></thead>
           <tbody>
-            <tr><th>初速</th><td id="speedEstimate"></td><td id="speedTruth"></td></tr>
-            <tr><th>發射角</th><td id="angleEstimate"></td><td id="angleTruth"></td></tr>
-            <tr><th>飛行距離</th><td id="carryEstimate"></td><td id="carryTruth"></td></tr>
+            <tr><th data-text="velocity"></th><td id="speedEstimate"></td><td id="speedTruth"></td></tr>
+            <tr><th data-text="angle"></th><td id="angleEstimate"></td><td id="angleTruth"></td></tr>
+            <tr><th data-text="distance"></th><td id="carryEstimate"></td><td id="carryTruth"></td></tr>
           </tbody>
         </table>
         <p id="modelNote"></p>
@@ -128,50 +143,50 @@
   </main>
 
   <dialog id="soundDialog" aria-labelledby="soundTitle">
-    <form method="dialog"><button aria-label="關閉">×</button></form>
-    <h2 id="soundTitle">聲音設定</h2>
+    <form method="dialog"><button data-label="close">×</button></form>
+    <h2 id="soundTitle" data-text="soundSettings"></h2>
     <div class="channel">
       <label for="track">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17V6l12-3v11M8 10l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>
-        背景音樂
+        <span data-text="music"></span>
       </label>
       <select id="track">
-        <option value="A">晨光果嶺</option>
-        <option value="B">揮桿節拍</option>
-        <option value="C">暮色球道</option>
-        <option value="D">慢鏡之間</option>
-        <option value="E">會館午後</option>
+        <option value="A" data-text="A"></option>
+        <option value="B" data-text="B"></option>
+        <option value="C" data-text="C"></option>
+        <option value="D" data-text="D"></option>
+        <option value="E" data-text="E"></option>
       </select>
       <div class="volume">
-        <input type="range" min="0" max="100" id="music" aria-label="背景音樂音量">
+        <input type="range" min="0" max="100" id="music" data-label="musicVolume">
         <output id="musicLevel" for="music"></output>
       </div>
     </div>
     <div class="channel">
       <label for="ambient">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h9a3 3 0 1 0-3-3M3 12h16a2.5 2.5 0 1 0-2.5-2.5M5 16h9a2.5 2.5 0 1 1-2.5 2.5"/></svg>
-        環境音
+        <span data-text="ambient"></span>
       </label>
-      <span>林間微風</span>
+      <span data-text="F"></span>
       <div class="volume">
-        <input type="range" min="0" max="100" id="ambient" aria-label="環境音音量">
+        <input type="range" min="0" max="100" id="ambient" data-label="ambientVolume">
         <output id="ambientLevel" for="ambient"></output>
       </div>
     </div>
-    <button id="soundToggle">開啟聲音</button>
-    <p id="soundInfo" role="status">調至 0% 可單獨關閉該音軌。切換到其他分頁時會暫停播放。</p>
+    <button id="soundToggle"></button>
+    <p id="soundInfo" role="status"></p>
   </dialog>
 
   <dialog aria-labelledby="guide">
-    <form method="dialog"><button aria-label="關閉">×</button></form>
-    <h2 id="guide">回放與評分方式</h2>
-    <h3>逐格檢查</h3>
-    <p>切換場景會先預覽一格。首次播放從頭開始，預設四分之一倍速。按空白鍵播放或暫停，按 ← 或 → 逐格移動。時間軸的刻線代表真實擊球時刻。</p>
-    <p>紅線連接追蹤器逐格輸出的球心，斷線表示該段沒有輸出。開啟真值可見模擬球心的綠點。橘色叉號會標在漏追或偏離時的真實位置。</p>
-    <h3>如何判定通過</h3>
-    <p>每桿須只觸發一次，時刻誤差須在 ±100 毫秒內。擊球後前 0.5 秒內，可見影格中球心誤差在 5 px 以內的比例須達 90%。空揮須無觸發且無球心輸出。</p>
-    <p>點按色條可跳到對應影格。灰色代表無法辨識的影格，不列入分母。漏追指沒有輸出，偏離指誤差超過 5 px。P95 是有輸出時，球心誤差的第 95 百分位。</p>
-    <p>此處回放預先完成的分析結果。沙盒評分僅適用於這批模擬影片，實機準確度仍需另外驗證。</p>
+    <form method="dialog"><button data-label="close">×</button></form>
+    <h2 id="guide" data-text="guide"></h2>
+    <h3 data-text="guideControls"></h3>
+    <p data-text="guidePlay"></p>
+    <p data-text="guidePath"></p>
+    <h3 data-text="guideScore"></h3>
+    <p data-text="guidePass"></p>
+    <p data-text="guideErrors"></p>
+    <p data-text="guideNote"></p>
   </dialog>
 </body>
 </html>
