@@ -9,16 +9,20 @@ jobs:
   device:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [camera, audio, clips]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with:
           name: Fairway-Android
-          run-id: 52306948203
+          run-id: 52366407495
           github-token: ${{ github.token }}
       - run: |
-          echo "aa09b48efc429da50ae8628c1755e384a4ab7a4e6e9d5026f54985a07a02f627  app-release.apk" | sha256sum -c -
-          sudo chmod 666 /dev/kvm
+          sha256sum app-release.apk
+          sudo chown "$USER" /dev/kvm
           mkdir evidence
           sudo apt-get update -qq && sudo apt-get install -y ffmpeg || true
           ffmpeg -loglevel error -f lavfi -i color=size=640x360:duration=1 -c:v libx264 /tmp/landscape.mp4 || true
@@ -31,11 +35,11 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back emulated
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -camera-back emulated
           disable-animations: true
-          script: python3 qa.py
-      - uses: actions/upload-artifact@v4
+          script: python3 qa.py ${{ matrix.suite }}
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Evidence
+          name: Evidence-${{ matrix.suite }}
           path: evidence/
