@@ -68,3 +68,7 @@ make check-swift
 此版以 `--revision 1` 另取保留組及全新 30 段驗收影片，另存 [新組報告](reports/final-fresh.json)。[原組報告](reports/final.json) 沿用種子 40000 到 40029。[固定影片清單](tests/fixtures/replay-hashes.json) 保存修正前的 50 段強逆光和原始 30 段的 SHA-256，重跑時會比對。若再改動追蹤器，請保留歷次結果並使用下一組未參與開發的種子。原始生成參數與可見性定義見 [沙盒說明](sandbox/README.md)。
 
 網頁排版測試使用 Playwright 與 Chromium。安裝方式見 [測試腳本](tests/viewer_languages.py)，在專案根目錄執行 `python3 tests/viewer_languages.py`。iPhone 介面測試使用 Xcode 的 ⌘U，比對切換語言前後的控制項位置和尺寸。
+
+## TestFlight
+
+[Apple 開發者帳號、簽署與內部測試逐步指南](TESTFLIGHT.md)

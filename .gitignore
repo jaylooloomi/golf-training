@@ -9,3 +9,14 @@ xcuserdata/
 DerivedData/
 .venv/
 *.xcuserstate
+
+# Apple signing material
+*.p8
+*.p12
+*.mobileprovision
+*.certSigningRequest
+*.cer
+*.pem
+*.key
+*.ipa
+*.xcarchive/
