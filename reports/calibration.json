@@ -1,0 +1,186 @@
+{
+  "suite": "validation-20000",
+  "clips": 200,
+  "shots": 160,
+  "excluded_empty": 40,
+  "inputs_sha256": "cd00ef5d2bb34958ffb25759ac0cc0da7eadeb52633fa5af410afa5a03a1f394",
+  "units": {
+    "speed": "m/s",
+    "angle": "deg",
+    "carry": "yd"
+  },
+  "method": "Frozen predictions, one camera perturbation per row. First row uses correct calibration. Availability uses all shots. MAE and linear P95 use absolute errors on returned estimates only.",
+  "conditions": [
+    {
+      "parameter": null,
+      "delta": 0,
+      "delta_unit": null,
+      "outputs": 160,
+      "availability": 1.0,
+      "speed": {
+        "mae": 0.6041086464397327,
+        "p95": 1.4841557331457762
+      },
+      "angle": {
+        "mae": 0.22193752729842903,
+        "p95": 0.5209935488957147
+      },
+      "carry": {
+        "mae": 4.876683734913745,
+        "p95": 11.156101537255001
+      }
+    },
+    {
+      "parameter": "height",
+      "delta": -0.05,
+      "delta_unit": "m",
+      "outputs": 160,
+      "availability": 1.0,
+      "speed": {
+        "mae": 1.9225611865646646,
+        "p95": 3.128732744707371
+      },
+      "angle": {
+        "mae": 0.2688058321132226,
+        "p95": 0.6120436687822826
+      },
+      "carry": {
+        "mae": 7.731723830817643,
+        "p95": 17.75983804911667
+      }
+    },
+    {
+      "parameter": "height",
+      "delta": 0.05,
+      "delta_unit": "m",
+      "outputs": 160,
+      "availability": 1.0,
+      "speed": {
+        "mae": 1.2761066519384088,
+        "p95": 2.9326920867814836
+      },
+      "angle": {
+        "mae": 0.19799882682165978,
+        "p95": 0.46784025945602314
+      },
+      "carry": {
+        "mae": 8.310919016257065,
+        "p95": 18.95981336259302
+      }
+    },
+    {
+      "parameter": "distance",
+      "delta": -0.1,
+      "delta_unit": "m",
+      "outputs": 160,
+      "availability": 1.0,
+      "speed": {
+        "mae": 1.2579266687959767,
+        "p95": 2.4050643187271303
+      },
+      "angle": {
+        "mae": 0.256116561375401,
+        "p95": 0.5894177764302615
+      },
+      "carry": {
+        "mae": 5.786069857647943,
+        "p95": 13.350235089086075
+      }
+    },
+    {
+      "parameter": "distance",
+      "delta": 0.1,
+      "delta_unit": "m",
+      "outputs": 160,
+      "availability": 1.0,
+      "speed": {
+        "mae": 0.6878002341373513,
+        "p95": 1.850545795399044
+      },
+      "angle": {
+        "mae": 0.19813577114150566,
+        "p95": 0.45459707381006265
+      },
+      "carry": {
+        "mae": 6.070284943147726,
+        "p95": 14.317737630722728
+      }
+    },
+    {
+      "parameter": "f",
+      "delta": -5,
+      "delta_unit": "%",
+      "outputs": 160,
+      "availability": 1.0,
+      "speed": {
+        "mae": 1.3150872539339404,
+        "p95": 2.60456299533582
+      },
+      "angle": {
+        "mae": 1.1331502118091215,
+        "p95": 1.5854187384510736
+      },
+      "carry": {
+        "mae": 5.340036439946476,
+        "p95": 12.576868942394572
+      }
+    },
+    {
+      "parameter": "f",
+      "delta": 5,
+      "delta_unit": "%",
+      "outputs": 160,
+      "availability": 1.0,
+      "speed": {
+        "mae": 0.823840883014887,
+        "p95": 2.5553014735088926
+      },
+      "angle": {
+        "mae": 0.7937513122647043,
+        "p95": 1.1763899098512678
+      },
+      "carry": {
+        "mae": 5.565842592521354,
+        "p95": 14.409732170588674
+      }
+    },
+    {
+      "parameter": "pitch",
+      "delta": -2,
+      "delta_unit": "deg",
+      "outputs": 160,
+      "availability": 1.0,
+      "speed": {
+        "mae": 2.586045913544672,
+        "p95": 4.937958473436414
+      },
+      "angle": {
+        "mae": 1.9803894382613962,
+        "p95": 2.3683901026965644
+      },
+      "carry": {
+        "mae": 18.221898485337647,
+        "p95": 34.727775765315435
+      }
+    },
+    {
+      "parameter": "pitch",
+      "delta": 2,
+      "delta_unit": "deg",
+      "outputs": 160,
+      "availability": 1.0,
+      "speed": {
+        "mae": 3.7896704638615573,
+        "p95": 6.841406767125187
+      },
+      "angle": {
+        "mae": 1.5870361338774484,
+        "p95": 2.096762035915789
+      },
+      "carry": {
+        "mae": 21.696277967560135,
+        "p95": 39.39027898892794
+      }
+    }
+  ]
+}
