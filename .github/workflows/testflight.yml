@@ -1,0 +1,48 @@
+name: TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Sign and upload to TestFlight (internal only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: testflight-main
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify unsigned device Release build
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/GolfTraining.xcodeproj -scheme GolfTraining \
+            -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+          make check-swift check-apple
+  publish:
+    needs: verify
+    if: inputs.upload && github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 40
+    environment: testflight
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Sign archive and deliver to Apple
+        env:
+          TEAM_ID: ${{ vars.TEAM_ID }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+          CERT_BASE64: ${{ secrets.CERT_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.PROFILE_BASE64 }}
+        run: bash .github/scripts/testflight.sh
