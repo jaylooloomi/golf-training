@@ -1,15 +1,17 @@
-import 'dart:async';
-import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+part of 'main.dart';
 
 class Capture extends StatefulWidget {
   const Capture({
     required this.hint,
+    required this.lang,
+    required this.backlight,
+    required this.autoStart,
     required this.failure,
     required this.denied,
     super.key,
   });
+  final int lang;
+  final bool backlight, autoStart;
   final String hint, failure, denied;
   @override
   State<Capture> createState() => _CaptureState();
@@ -21,6 +23,63 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
   String? error;
   bool working = true;
   int elapsed = 0;
+  int? fps;
+  List<int> rates = [];
+  bool locked = false;
+  double ev = 0, minEv = 0, maxEv = 0;
+  String text(String s) => tr(widget.lang, s);
+  void message(String s) {
+    if (mounted)
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
+  }
+
+  Future<void> exposure(double value) async {
+    try {
+      final adjusted = await camera!.setExposureOffset(
+        value.clamp(minEv, maxEv).toDouble(),
+      );
+      if (mounted) setState(() => ev = adjusted);
+    } catch (_) {
+      message(text(unknown));
+    }
+  }
+
+  Future<void> lock() async {
+    final c = camera!;
+    try {
+      if (!locked) {
+        if (c.value.focusPointSupported)
+          await c.setFocusPoint(const Offset(.5, .73));
+        if (c.value.exposurePointSupported)
+          await c.setExposurePoint(const Offset(.5, .73));
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      }
+      if (!mounted) return;
+      await c.setFocusMode(locked ? FocusMode.auto : FocusMode.locked);
+      await c.setExposureMode(locked ? ExposureMode.auto : ExposureMode.locked);
+      if (mounted) setState(() => locked = !locked);
+    } catch (_) {
+      try {
+        await c.setFocusMode(FocusMode.auto);
+        await c.setExposureMode(ExposureMode.auto);
+      } catch (_) {}
+      if (mounted) setState(() => locked = false);
+      message(text(unknown));
+    }
+  }
+
+  Future<void> changeRate(int n) async {
+    final old = camera;
+    setState(() {
+      fps = n == 0 ? null : n;
+      working = true;
+      locked = false;
+      camera = null;
+      ev = minEv = maxEv = 0;
+    });
+    await old?.dispose();
+    if (mounted) await initialize();
+  }
 
   @override
   void initState() {
@@ -40,12 +99,25 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
         back,
         ResolutionPreset.veryHigh,
         enableAudio: false,
+        fps: fps,
       );
       camera = c;
       await c.initialize();
       if (!mounted) return;
       await c.lockCaptureOrientation(DeviceOrientation.portraitUp);
-      if (mounted) setState(() => working = false);
+      try {
+        rates = await bridge.invokeListMethod<int>('rates', back.name) ?? [];
+        minEv = await c.getMinExposureOffset();
+        maxEv = await c.getMaxExposureOffset();
+        if (c.value.exposurePointSupported)
+          await c.setExposurePoint(const Offset(.5, .73));
+        if (c.value.focusPointSupported)
+          await c.setFocusPoint(const Offset(.5, .73));
+        if (widget.backlight && minEv < 0) await exposure(-1);
+      } catch (_) {}
+      if (!mounted) return;
+      setState(() => working = false);
+      if (widget.autoStart) await toggle();
     } catch (e) {
       fail(e);
     }
@@ -62,7 +134,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
       });
   }
 
-  Future<void> toggle() async {
+  Future<void> toggle({bool repeat = false}) async {
     final c = camera;
     if (c == null || working || !mounted) return;
     setState(() => working = true);
@@ -72,20 +144,43 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
         final movie = await c.stopVideoRecording().timeout(
           const Duration(seconds: 12),
         );
-        if (mounted) Navigator.pop(context, movie.path);
+        if (mounted) Navigator.pop(context, (path: movie.path, repeat: repeat));
         return;
       }
+      if (await bridge.invokeMethod<bool>('safe') != true) {
+        if (mounted)
+          setState(() {
+            error = text(safety);
+            working = false;
+          });
+        return;
+      }
+      if (!mounted) return;
       await c.startVideoRecording().timeout(const Duration(seconds: 12));
       if (!mounted) return;
       setState(() => working = false);
       // Leave a margin for the encoder before the 60 second import limit.
       timer = Timer.periodic(const Duration(seconds: 1), (t) {
         setState(() => elapsed = t.tick);
-        if (elapsed >= 58) toggle();
+        if (elapsed >= 58) {
+          timer?.cancel();
+          toggle(repeat: true);
+        } else if (elapsed % 10 == 0)
+          checkSafety();
       });
     } catch (e) {
       fail(e);
     }
+  }
+
+  Future<void> checkSafety() async {
+    try {
+      final safe = await bridge.invokeMethod<bool>('safe');
+      if (mounted && safe == false && camera?.value.isRecordingVideo == true) {
+        message(text(safety));
+        await toggle();
+      }
+    } catch (_) {}
   }
 
   @override
@@ -155,6 +250,47 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
                       ),
               ),
             ),
+            if (error == null && c != null && c.value.isInitialized)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  PopupMenuButton<int>(
+                    enabled: !recording && !working,
+                    onSelected: changeRate,
+                    itemBuilder: (_) => [
+                      for (final r in [0, ...rates])
+                        PopupMenuItem(
+                          value: r,
+                          child: Text(r == 0 ? 'Auto' : '$r fps'),
+                        ),
+                    ],
+                    child: SizedBox(
+                      width: 66,
+                      height: 48,
+                      child: Center(
+                        child: Text(fps == null ? 'Auto' : '$fps fps'),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: working ? null : lock,
+                    icon: Icon(locked ? Icons.lock : Icons.center_focus_strong),
+                  ),
+                  IconButton(
+                    onPressed: locked || working || ev <= minEv
+                        ? null
+                        : () => exposure(ev - .5),
+                    icon: const Icon(Icons.remove),
+                  ),
+                  Text('${ev.toStringAsFixed(1)} EV'),
+                  IconButton(
+                    onPressed: locked || working || ev >= maxEv
+                        ? null
+                        : () => exposure(ev + .5),
+                    icon: const Icon(Icons.add),
+                  ),
+                ],
+              ),
             Text('00:${elapsed.toString().padLeft(2, "0")} / 00:58'),
             SizedBox(
               height: 100,
