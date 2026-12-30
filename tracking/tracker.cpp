@@ -29,6 +29,8 @@ struct GTTracker {
     std::vector<Byte> background, mask;
     std::vector<int> work;
     std::vector<Spot> spots;
+    GTFill fill = nullptr;
+    void* context = nullptr;
 
     GTTracker(int w, int h) : width(w), height(h), scale(w/540.0),
         background(w*h), mask(w*h) {}
@@ -41,6 +43,7 @@ struct GTTracker {
         l = std::max(0,l); t = std::max(0,t);
         r = std::min(width,r); b = std::min(height,b);
         if (l>=r || t>=b) return;
+        if (fill) fill(context,l,t,r,b);
         for (int y=t; y<b; ++y) {
             const Byte* src = image+y*stride;
             Byte* row = mask.data()+y*width;
@@ -105,11 +108,13 @@ struct GTTracker {
         if (!candidate.area) { since=-1; return; }
         if (since<0 || dist(candidate,origin)>2*scale) {
             since=time;
+            if (fill) fill(context,0,0,width,height);
             for (int y=0;y<height;++y)
                 std::memcpy(background.data()+y*width,data+y*stride,width);
         }
         origin=candidate;
         if (time-since<.06) return;
+        if (fill) fill(context,0,0,width,height);
         // The club can cross the sky while addressing. A single reference
         // frame leaves a bright ghost as it moves away. Combine two instants.
         for (int y=0;y<height;++y) {
@@ -123,6 +128,8 @@ struct GTTracker {
 
     bool occupied(const Byte* data, int stride) const {
         int r=std::max(1,origin.w/5);
+        if (fill) fill(context,int(origin.x)-r,int(origin.y)-r,
+                       int(origin.x)+r+1,int(origin.y)+r+1);
         int count=0;
         for(int y=int(origin.y)-r;y<=int(origin.y)+r;++y)
             for(int x=int(origin.x)-r;x<=int(origin.x)+r;++x)
@@ -217,4 +224,15 @@ extern "C" int gt_step(GTTracker* t,const Byte* data,int stride,double time,floa
         return 0;
     }
     return result;
+}
+
+extern "C" int gt_step_lazy(GTTracker* t,Byte* data,int stride,double time,
+                             float* x,float* y,GTFill fill,void* context) {
+    if (!t || !fill) return 0;
+    t->fill=fill;
+    t->context=context;
+    int status=gt_step(t,data,stride,time,x,y);
+    t->fill=nullptr;
+    t->context=nullptr;
+    return status;
 }

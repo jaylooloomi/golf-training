@@ -12,6 +12,11 @@ void gt_destroy(GTTracker *tracker);
 // x/y use pixel centres from the upper left. Outputs are valid only for 1 or 2.
 int gt_step(GTTracker *tracker, const unsigned char *luma, int stride,
             double timestamp, float *x, float *y);
+// Optional lazy conversion. Before reading luma, call fill for the upright
+// rectangle [l,r) x [t,b). The callback and its context are synchronous.
+typedef void (*GTFill)(void *context, int l, int t, int r, int b);
+int gt_step_lazy(GTTracker *tracker, unsigned char *luma, int stride,
+                 double timestamp, float *x, float *y, GTFill fill, void *context);
 // Last address position in pixels, for offline calibration experiments.
 int gt_origin(const GTTracker *tracker, float *x, float *y);
 #ifdef __cplusplus

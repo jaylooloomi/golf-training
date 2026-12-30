@@ -1,5 +1,7 @@
 part of 'main.dart';
 
+const originalSaved =
+    '原片已保存，可從紀錄重試。|Original saved. Retry from History.|元の動画は保存済みです。履歴から再試行できます。|원본이 저장되었습니다. 기록에서 다시 시도하세요.';
 const badMetadata =
     '標註損壞，已隔離，原片保留|Invalid labels isolated|注釈を隔離しました|잘못된 주석 분리됨';
 const writeError =

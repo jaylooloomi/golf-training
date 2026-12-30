@@ -296,6 +296,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
 
   bool selecting = false;
   int? error;
+  bool retained = false;
   Future<Directory> get clipDirectory async =>
       widget.library ??
       await Directory(
@@ -378,7 +379,8 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
             lang: lang,
             backlight: prefs.scene == 1,
             autoStart: rearming,
-            hint: t(8),
+            continuous: prefs.continuous,
+            hint: prefs.continuous ? '${l(longLabel)} · ${t(8)}' : t(8),
             failure: t(29),
             denied: t(30),
           ),
@@ -424,10 +426,12 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
       busy = true;
       selecting = source != null;
       error = null;
+      retained = false;
     });
     VideoPlayerController? next;
     File? pending;
     bool wroteLabels = false;
+    bool originalAvailable = saved != null && saved.existsSync();
     try {
       await video?.pause();
       File file;
@@ -450,9 +454,20 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
         }
         file = await reserveClip(await clipDirectory, widget.clock());
         pending = file;
-        await picked.saveTo(file.path);
+        if (source == ImageSource.camera && prefs.continuous) {
+          // CameraX writes to app cache. Move within the volume without
+          // temporarily requiring twice the space of an hour-long recording.
+          try {
+            await File(picked.path).rename(file.path);
+          } on FileSystemException {
+            await picked.saveTo(file.path);
+          }
+        } else {
+          await picked.saveTo(file.path);
+        }
         file = publishClip(file);
-        pending = file;
+        originalAvailable = source == ImageSource.camera;
+        pending = originalAvailable ? null : file;
       }
       Meta? previous;
       if (saved != null) {
@@ -510,7 +525,9 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
         Duration(
           microseconds: samples.isEmpty
               ? 0
-              : (samples.first.us - 200000).clamp(0, 60000000).toInt(),
+              : (samples.first.us - 200000)
+                    .clamp(0, next.value.duration.inMicroseconds)
+                    .toInt(),
         ),
       );
       if (!mounted) return;
@@ -547,6 +564,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
     } catch (issue) {
       stopSession();
       error = clipError(issue);
+      retained = originalAvailable;
       active = null;
       info = {};
       groups = [];
@@ -789,7 +807,11 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
                             child: Padding(
                               padding: const EdgeInsets.all(32),
                               child: Text(
-                                error == null ? t(8) : t(error!),
+                                error == null
+                                    ? t(8)
+                                    : retained
+                                    ? '${error == 31 ? l(writeError) : t(error!)}\n${l(originalSaved)}'
+                                    : t(error!),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 18,
