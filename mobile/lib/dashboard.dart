@@ -74,8 +74,16 @@ extension FieldViews on _PracticeState {
     final entries = <Meta>[];
     await for (final f in dir.list()) {
       if (f is! File || !f.path.endsWith('.mp4')) continue;
-      final item = await loadMeasurement(f, () => notice(l(badMetadata)));
-      if (item != null) entries.add(item);
+      try {
+        final item = await loadMeasurement(
+          f,
+          () => notice(l(badMetadata)),
+          reader: widget.readLabels,
+        );
+        if (item != null) entries.add(item);
+      } on FileSystemException {
+        if (mounted) notice(l(readError));
+      }
     }
     entries.sort((a, b) => (b['id'] as int).compareTo(a['id']));
     if (!mounted) return;
@@ -277,7 +285,11 @@ extension FieldViews on _PracticeState {
                         }.entries)
                           TextFormField(
                             key: ValueKey(entry.key),
-                            initialValue: info[entry.key]?.toString() ?? '',
+                            onChanged: (v) => values[entry.key] = v,
+                            initialValue:
+                                values[entry.key] ??
+                                info[entry.key]?.toString() ??
+                                '',
                             decoration: InputDecoration(
                               labelText: l(entry.value),
                             ),

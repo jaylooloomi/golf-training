@@ -23,6 +23,7 @@ class _PairReviewState extends State<PairReview> {
   );
   late final Duration original;
   bool ready = false, failed = false, seeking = false;
+  double? queued;
   double offset = 0, lo = 0, hi = 0;
   @override
   void initState() {
@@ -53,7 +54,11 @@ class _PairReviewState extends State<PairReview> {
   }
 
   Future<void> move(double delta) async {
-    if (seeking || !mounted) return;
+    if (!mounted) return;
+    if (seeking) {
+      queued = delta;
+      return;
+    }
     seeking = true;
     try {
       await Future.wait([
@@ -65,6 +70,9 @@ class _PairReviewState extends State<PairReview> {
       if (mounted) setState(() => failed = true);
     } finally {
       seeking = false;
+      final next = queued;
+      queued = null;
+      if (next != null && !failed) await move(next);
     }
   }
 
@@ -99,13 +107,7 @@ class _PairReviewState extends State<PairReview> {
                   child: Row(children: [pane(widget.first), pane(second)]),
                 ),
                 Text('${(offset / 1000).round()} ms'),
-                Slider(
-                  min: lo,
-                  max: hi,
-                  value: offset,
-                  onChanged: (v) => setState(() => offset = v),
-                  onChangeEnd: move,
-                ),
+                Slider(min: lo, max: hi, value: offset, onChanged: move),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [

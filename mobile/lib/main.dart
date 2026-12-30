@@ -201,7 +201,18 @@ int clipError(Object issue) {
 
 class Practice extends StatefulWidget {
   final FieldSettings? settings;
-  const Practice({super.key, this.settings});
+  final Directory? library;
+  final DateTime Function() clock;
+  final Future<XFile?> Function(ImageSource)? selectClip;
+  final Future<String> Function(File)? readLabels;
+  const Practice({
+    super.key,
+    this.settings,
+    this.library,
+    this.clock = DateTime.now,
+    this.selectClip,
+    this.readLabels,
+  });
   @override
   State<Practice> createState() => _PracticeState();
 }
@@ -283,18 +294,25 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
 
   bool selecting = false;
   int? error;
+  Future<Directory> get clipDirectory async =>
+      widget.library ??
+      await Directory(
+        '${(await getApplicationDocumentsDirectory()).path}/shots',
+      ).create(recursive: true);
   Future<Directory> get folder async {
-    final dir = await Directory(
-      '${(await getApplicationDocumentsDirectory()).path}/shots',
-    ).create(recursive: true);
+    final dir = await clipDirectory;
     await for (final f in dir.list(followLinks: false)) {
       if (f is File &&
           RegExp(
             r'^\d+\.mp4\.json\.deleting$',
           ).hasMatch(f.uri.pathSegments.last)) {
-        recoverDeletion(
-          File(f.path.substring(0, f.path.length - '.json.deleting'.length)),
-        );
+        try {
+          recoverDeletion(
+            File(f.path.substring(0, f.path.length - '.json.deleting'.length)),
+          );
+        } on FileSystemException {
+          if (mounted) notice(l(readError));
+        }
       }
     }
     return dir;
@@ -407,6 +425,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
     });
     VideoPlayerController? next;
     File? pending;
+    bool wroteLabels = false;
     try {
       await video?.pause();
       File file;
@@ -420,22 +439,30 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
       } else if (saved != null) {
         file = saved;
       } else {
-        final picked = await pick(source!);
+        final picked = await (widget.selectClip ?? pick)(source!);
         if (!mounted) return;
         setState(() => selecting = false);
         if (picked == null) {
           stopSession();
           return;
         }
-        file = File(
-          '${(await folder).path}/${DateTime.now().millisecondsSinceEpoch}.mp4',
-        );
+        file = await reserveClip(await clipDirectory, widget.clock());
         pending = file;
         await picked.saveTo(file.path);
       }
-      final previous = saved == null
-          ? null
-          : await loadMeasurement(file, () => notice(l(badMetadata)));
+      Meta? previous;
+      if (saved != null) {
+        try {
+          previous = await loadMeasurement(
+            file,
+            () => notice(l(badMetadata)),
+            reader: widget.readLabels,
+          );
+        } on FileSystemException {
+          if (mounted) notice(l(readError));
+          return;
+        }
+      }
       final watch = Stopwatch()..start();
       final result = (await bridge.invokeMapMethod<String, dynamic>(
         prefs.multi || saved != null ? 'session' : 'analyze',
@@ -458,6 +485,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
       if (demo == null) {
         summary['id'] = int.parse(file.uri.pathSegments.last.split('.').first);
         await persist(file, summary, requireMovie: true);
+        wroteLabels = true;
       }
       await video?.dispose();
       video = null;
@@ -521,7 +549,13 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
       if (mounted) setState(() => busy = false);
       await next?.dispose();
       if (pending != null) {
-        if (await pending.exists()) await deleteClip(pending);
+        if (await pending.exists()) {
+          if (wroteLabels) {
+            await deleteClip(pending);
+          } else {
+            await pending.delete();
+          }
+        }
       }
     }
   }
@@ -560,6 +594,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
                             context: ctx,
                             builder: (d) => AlertDialog(
                               title: Text(date),
+                              content: Text(l(deleteWarning)),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(d),
@@ -579,8 +614,9 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
                               if (ctx.mounted)
                                 await showDialog<void>(
                                   context: ctx,
-                                  builder: (_) =>
-                                      AlertDialog(content: Text(l(writeError))),
+                                  builder: (_) => AlertDialog(
+                                    content: Text(l(deleteError)),
+                                  ),
                                 );
                               return;
                             }
