@@ -20,3 +20,10 @@ DerivedData/
 *.key
 *.ipa
 *.xcarchive/
+
+# Android signing material
+*.jks
+*.keystore
+*.pfx
+key.properties
+keystore.properties
