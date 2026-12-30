@@ -36,7 +36,7 @@ class FieldTests(unittest.TestCase):
                             (header+'d,1,1,1,3,,1', '2.*visible'),
                             (header+'d,1,1,1,nan,,', '2.*ms'),
                             (header+'d,1,1,1.2,3,,', '2.*hits'),
-                            (header+'d,1,1,1,3,,,extra', '2.*column')]:
+                            (header+'d,1,1,1,3,,,extra', '2.*多餘欄位')]:
             with self.subTest(data=data), self.assertRaisesRegex(ValueError, error):
                 field_report(csv.DictReader(StringIO(data)))
         rows = csv.DictReader(StringIO(header+'d,1,,0,5,,'))
@@ -55,4 +55,5 @@ class FieldTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(result.stdout, '')
             self.assertEqual(len(result.stderr.splitlines()), 1)
-            self.assertIn('Row 2', result.stderr)
+            self.assertIn('第 2 列', result.stderr)
+            self.assertIn('引號未閉合', result.stderr)

@@ -261,15 +261,29 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
     }
   }
 
+  bool checkingSafety = false;
   Future<void> checkSafety() async {
+    if (checkingSafety) return;
+    checkingSafety = true;
     final c = camera;
     try {
-      final safe = await bridge.invokeMethod<bool>('safe');
-      if (c != null && valid(c) && safe == false && c.value.isRecordingVideo) {
-        message(text(safety));
+      final safe = await bridge
+          .invokeMethod<bool>('safe')
+          .timeout(CaptureAttempt.limit, onTimeout: () => null);
+      if (c != null && valid(c) && safe != true && c.value.isRecordingVideo) {
+        message(
+          text(
+            safe == false
+                ? safety
+                : '安全檢查逾時，停止錄影|Safety check timed out. Stopping recording.|安全確認がタイムアウトしたため録画を停止します|안전 확인 시간이 초과되어 녹화를 중지합니다',
+          ),
+        );
         await toggle();
       }
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      checkingSafety = false;
+    }
   }
 
   @override

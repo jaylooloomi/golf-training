@@ -19,16 +19,16 @@ def field_report(rows):
         header = rows.fieldnames or []
         for name in required:
             if name not in header:
-                raise ValueError(f"Row 1: missing {name}")
+                raise ValueError(f"第 1 列：缺少 {name}")
         for name in header:
             if not name or header.count(name) != 1:
-                raise ValueError(f"Row 1: invalid column {name!r}")
+                raise ValueError(f"第 1 列：欄名無效或重複 {name!r}")
 
     for index, entry in enumerate(rows, 2):
         line = getattr(rows, 'line_num', index)
 
         def invalid(name):
-            raise ValueError(f"Row {line}: invalid {name}")
+            raise ValueError(f"第 {line} 列：{name} 無效")
 
         def integer(name):
             value = str(entry.get(name, '')).strip()
@@ -37,16 +37,16 @@ def field_report(rows):
             return int(value)
 
         if None in entry:
-            invalid('extra column')
+            invalid('多餘欄位')
         for name, value in entry.items():
             if value is None:
-                raise ValueError(f"Row {line}: 欄數不足，缺少 {name}")
+                raise ValueError(f"第 {line} 列：欄數不足，缺少 {name}")
         for name in required[:2]:
             if not str(entry.get(name, '')).strip():
                 invalid(name)
         key = tuple(str(entry[name]).strip() for name in required[:2])
         if key in seen:
-            invalid('duplicate device/id')
+            invalid('重複的 device/id')
         seen.add(key)
         v, c = (str(entry.get(k, '')).strip() for k in ('visible', 'covered'))
         if v or c:
@@ -108,7 +108,9 @@ if __name__ == '__main__':
             try:
                 report = field_report(rows)
             except csv.Error as exc:
-                raise ValueError(f"Row {rows.reader.line_num}: CSV {exc}") from exc
+                message = ("CSV 引號未閉合，資料可能遭截斷"
+                           if str(exc) == "unexpected end of data" else "CSV 格式錯誤")
+                raise ValueError(f"第 {rows.reader.line_num} 列：{message}") from exc
     except (ValueError, OSError) as exc:
         parser.exit(1, ' '.join(str(exc).splitlines()) + '\n')
     print(json.dumps(report, indent=2))
