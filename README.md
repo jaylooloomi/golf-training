@@ -1,5 +1,6 @@
 # 球道筆記 · Golf Training
 
+[0.4 百桿長錄與分析時間驗收](reports/century.md) · [練習場操作說明](mobile/FIELD.md)
 [Android 練習版、固定簽章與首次切換備份](mobile/README.md) · [下載建置產物](https://github.com/jaylooloomi/golf-training/actions/workflows/android.yml)
 
 一支固定在球後方的 iPhone，從影片追蹤白球離開球座後的路線。專案包含 iOS 測試版、可重播的合成練習場、逐格評分工具和六個互動範例。
