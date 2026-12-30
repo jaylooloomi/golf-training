@@ -35,7 +35,11 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(engine)
         System.loadLibrary("flight")
         MethodChannel(engine.dartExecutor.binaryMessenger,"fairway/track").setMethodCallHandler { call,result ->
-            if(call.method=="export"){
+            if(call.method=="awake"){
+                val flag=android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                if(call.arguments==true) window.addFlags(flag) else window.clearFlags(flag)
+                result.success(null)
+            }else if(call.method=="export"){
                 if(export!=null){result.error("busy",null,null);return@setMethodCallHandler}
                 export=Pair(call.arguments as String,result)
                 try{
@@ -85,7 +89,8 @@ class MainActivity : FlutterActivity() {
             }
             input.selectTrack(track)
             val format=input.getTrackFormat(track)
-            if(format.containsKey(MediaFormat.KEY_DURATION) && format.getLong(MediaFormat.KEY_DURATION)>60000000L) throw InvalidClip("length")
+            val limitUs=if(multi) 3_600_000_000L else 60_000_000L
+            if(format.containsKey(MediaFormat.KEY_DURATION) && format.getLong(MediaFormat.KEY_DURATION)>limitUs) throw InvalidClip("length")
             val angle=if(format.containsKey(MediaFormat.KEY_ROTATION)) format.getInteger(MediaFormat.KEY_ROTATION) else 0
             require(angle in listOf(0,90,180,270))
             val w=format.getInteger(MediaFormat.KEY_WIDTH)
@@ -103,6 +108,7 @@ class MainActivity : FlutterActivity() {
             val xy=FloatArray(2)
             var eof=false
             var first=-1L
+            var full=false
             var stalls=0
             var hits=0
             var frameNumber=0
@@ -123,6 +129,12 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 val out=codec.dequeueOutputBuffer(info,10000)
+                if(out==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    val fmt=codec.outputFormat
+                    full=fmt.containsKey(MediaFormat.KEY_COLOR_RANGE) &&
+                        fmt.getInteger(MediaFormat.KEY_COLOR_RANGE)==MediaFormat.COLOR_RANGE_FULL
+                    continue
+                }
                 if(out<0) { require(++stalls<500); continue }
                 stalls=0
                 try {
@@ -132,12 +144,9 @@ class MainActivity : FlutterActivity() {
                         require(crop.width()==w && crop.height()==h && plane.pixelStride==1)
                         val buffer=plane.buffer
                         buffer.position(crop.top*plane.rowStride+crop.left)
-                        val fmt=codec.outputFormat
-                        val full=fmt.containsKey(MediaFormat.KEY_COLOR_RANGE) &&
-                            fmt.getInteger(MediaFormat.KEY_COLOR_RANGE)==MediaFormat.COLOR_RANGE_FULL
                         if(first<0) first=info.presentationTimeUs
                         val us=info.presentationTimeUs-first
-                        if(us>60000000) throw InvalidClip("length")
+                        if(us>limitUs) throw InvalidClip("length")
                         lastUs=us
                         if(frameNumber%10==0) {
                             val start=buffer.position()

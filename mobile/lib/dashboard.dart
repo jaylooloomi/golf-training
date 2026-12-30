@@ -176,7 +176,10 @@ extension FieldViews on _PracticeState {
                 value: prefs.multi,
                 onChanged: (v) => refresh(() {
                   prefs.multi = v;
-                  if (!v) prefs.loop = false;
+                  if (!v) {
+                    prefs.loop = false;
+                    prefs.continuous = false;
+                  }
                 }),
               ),
               SwitchListTile(
@@ -185,7 +188,22 @@ extension FieldViews on _PracticeState {
                 value: prefs.loop,
                 onChanged: (v) => refresh(() {
                   prefs.loop = v;
-                  if (v) prefs.multi = true;
+                  if (v) {
+                    prefs.multi = true;
+                    prefs.continuous = false;
+                  }
+                }),
+              ),
+              SwitchListTile(
+                title: Text(l(longLabel)),
+                subtitle: Text(l(longHint)),
+                value: prefs.continuous,
+                onChanged: (v) => refresh(() {
+                  prefs.continuous = v;
+                  if (v) {
+                    prefs.loop = false;
+                    prefs.multi = true;
+                  }
                 }),
               ),
               for (final i in [0, 1, 2, 3])

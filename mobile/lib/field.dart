@@ -26,6 +26,9 @@ const scenes = [
 ];
 String tr(int lang, String text) => text.split('|')[lang];
 const stopLabel = '停止連拍|End session|連続撮影停止|연속 촬영 중지';
+const longLabel = '百桿長錄|100-shot session|100球連続録画|100샷 연속 촬영';
+const longHint =
+    '單檔最長 60 分鐘，按停止後分析。請留在前景並預留空間，過熱或空間不足會提早停止。|One file, up to 60 min. Stay in the app. Stop to analyze. Heat or low space can end recording early.|最長60分の単一動画。画面を開いたまま停止後に解析。過熱や容量不足で早期停止します。|한 파일로 최대 60분. 앱을 열어 두세요. 정지 후 분석하며 과열 또는 용량 부족 시 조기 종료됩니다.';
 const loopLabel = '分段連拍|Repeat recording|連続録画|반복 녹화';
 const loopHint =
     '每段 58 秒，分析與回放期間暫停錄影。回放 5 秒後自動再錄，按停止結束。|58s clips. Recording pauses during analysis and 5s replay, then restarts. Tap Stop to end.|58秒ごとに解析し、5秒の再生後に録画再開。停止で終了。|58초 촬영 후 분석 및 5초 재생 동안 일시 중지하고 다시 녹화합니다. 정지를 눌러 종료하세요.';
@@ -66,6 +69,7 @@ const languageTags = ['zh-TW', 'en-US', 'ja-JP', 'ko-KR'];
 
 class FieldSettings {
   int lang = 0, scene = 0, club = 0;
+  bool continuous = false;
   bool multi = false, voice = false, loop = false;
   Future<File> get file async => File(
     '${(await getApplicationDocumentsDirectory()).path}/preferences.json',

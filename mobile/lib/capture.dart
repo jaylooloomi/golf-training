@@ -6,6 +6,7 @@ class Capture extends StatefulWidget {
     required this.lang,
     required this.backlight,
     required this.autoStart,
+    this.continuous = false,
     required this.failure,
     required this.denied,
     this.devices = availableCameras,
@@ -15,7 +16,7 @@ class Capture extends StatefulWidget {
   final Future<List<CameraDescription>> Function() devices;
   final CameraController Function(CameraDescription, int?)? createController;
   final int lang;
-  final bool backlight, autoStart;
+  final bool backlight, autoStart, continuous;
   final String hint, failure, denied;
   @override
   State<Capture> createState() => _CaptureState();
@@ -161,7 +162,9 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
           widget.createController?.call(back, fps) ??
           CameraController(
             back,
-            ResolutionPreset.veryHigh,
+            widget.continuous
+                ? ResolutionPreset.high
+                : ResolutionPreset.veryHigh,
             enableAudio: false,
             fps: fps,
           );
@@ -242,12 +245,13 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
         return;
       }
       setState(() => working = false);
-      // Leave a margin for the encoder before the 60 second import limit.
+      if (widget.continuous) unawaited(keepAwake(true));
+      // Leave a margin for the encoder before the clip duration limit.
       timer = Timer.periodic(const Duration(seconds: 1), (t) {
         setState(() => elapsed = t.tick);
-        if (elapsed >= 58) {
+        if (elapsed >= (widget.continuous ? 3598 : 58)) {
           timer?.cancel();
-          toggle(repeat: true);
+          toggle(repeat: !widget.continuous);
         } else if (elapsed % 10 == 0)
           checkSafety();
       });
@@ -259,6 +263,13 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
       }
       fail(e);
     }
+  }
+
+  Future<void> keepAwake(bool on) async {
+    try {
+      await bridge.invokeMethod<void>('awake', on);
+    } on PlatformException {
+    } on MissingPluginException {}
   }
 
   bool checkingSafety = false;
@@ -322,6 +333,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
     attempt.cancel();
     final c = camera;
     if (c != null && !attempt.starting) unawaited(release(c, stop: true));
+    if (widget.continuous) unawaited(keepAwake(false));
     super.dispose();
   }
 
@@ -415,7 +427,9 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
                   ),
                 ],
               ),
-            Text('00:${elapsed.toString().padLeft(2, "0")} / 00:58'),
+            Text(
+              '${(elapsed ~/ 60).toString().padLeft(2, "0")}:${(elapsed % 60).toString().padLeft(2, "0")} / ${widget.continuous ? "59:58" : "00:58"}',
+            ),
             SizedBox(
               height: 100,
               child: Center(

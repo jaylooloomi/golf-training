@@ -10,6 +10,26 @@ struct Session {
     Session(int width,int height):w(width),h(height),tracker(gt_create(w,h)),pixels(w*h){}
     ~Session(){gt_destroy(tracker);}
 };
+struct Plane {
+    Session* session;
+    const unsigned char* src;
+    int stride, angle;
+    bool full;
+    static void fill(void* ctx, int left, int top, int right, int bottom) {
+        const auto& p=*static_cast<Plane*>(ctx);
+        const int w=p.session->w, h=p.session->h;
+        const int step=p.angle==90 ? -p.stride : p.angle==270 ? p.stride : p.angle==180 ? -1 : 1;
+        for (int y=top; y<bottom; ++y) {
+            const int base=p.angle==90 ? (w-1)*p.stride+y : p.angle==180 ? (h-1-y)*p.stride+w-1 :
+                           p.angle==270 ? h-1-y : y*p.stride;
+            auto* dst=p.session->pixels.data()+y*w;
+            for (int x=left; x<right; ++x) {
+                const int v=p.src[base+x*step];
+                dst[x]=p.full ? v : std::clamp(((v-16)*255+109)/219,0,255);
+            }
+        }
+    }
+};
 #define API(name) extern "C" JNIEXPORT name
 API(jlong) JNICALL Java_com_jaylooloomi_fairway_MainActivity_openTrack(JNIEnv*,jobject,jint w,jint h){
     if(w<128 || h<w || h>4096 || w>2160) return 0;
@@ -29,14 +49,11 @@ API(jint) JNICALL Java_com_jaylooloomi_fairway_MainActivity_frame(JNIEnv* env,jo
     auto src=static_cast<unsigned char*>(env->GetDirectBufferAddress(buf));
     int w=s->w,h=s->h,cols=angle%180?h:w,rows=angle%180?w:h;
     if(!src || stride<cols || stride>65536 || env->GetDirectBufferCapacity(buf)<(rows-1)*stride+cols) return -1;
-    for(int y=0;y<h;y++) for(int x=0;x<w;x++){
-        int i=angle==90?(w-1-x)*stride+y:angle==180?(h-1-y)*stride+w-1-x:
-            angle==270?x*stride+h-1-y:y*stride+x;
-        int v=src[i];
-        s->pixels[y*w+x]=full?v:std::clamp(((v-16)*255+109)/219,0,255);
-    }
+    Plane plane{s,src,stride,angle,full!=0};
     float p[2];
-    int status=gt_step(s->tracker,s->pixels.data(),w,seconds,p,p+1);
+    int status=full && angle==0
+        ? gt_step(s->tracker,src,stride,seconds,p,p+1)
+        : gt_step_lazy(s->tracker,s->pixels.data(),w,seconds,p,p+1,Plane::fill,&plane);
     if(status){p[0]/=w;p[1]/=h;env->SetFloatArrayRegion(xy,0,2,p);}
     return status;
 }
