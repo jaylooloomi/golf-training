@@ -49,6 +49,8 @@ void main() {
   Future<dynamic> screen(
     WidgetTester tester, {
     Future<String> Function(File)? reader,
+    String input = "incoming",
+    File? fixture,
   }) async {
     for (final channel in [
       'xyz.luan/audioplayers.global/events',
@@ -78,7 +80,8 @@ void main() {
           clock: () => DateTime.fromMillisecondsSinceEpoch(1),
           readLabels: reader,
           selectClip: (_) async => XFile(
-            (File('${dir.path}/source')..writeAsStringSync('incoming')).path,
+            fixture?.path ??
+                (File('${dir.path}/source')..writeAsStringSync(input)).path,
           ),
         ),
       ),
@@ -86,6 +89,113 @@ void main() {
     return tester.state(find.byType(Practice));
   }
 
+  testWidgets('empty capture is never listed or reported as saved', (
+    tester,
+  ) async {
+    final state = await screen(tester, input: '');
+    await tester.runAsync(() async {
+      await state.record();
+    });
+    await tester.pump();
+    expect(state.error, 31);
+    expect(find.textContaining('原片已保存'), findsNothing);
+    expect(dir.listSync().where((f) => f.path.contains('/2.mp4')), isEmpty);
+    expect(movie.readAsStringSync(), 'old');
+  });
+  testWidgets('four locales retain the recording after annotation failure', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final state = await screen(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(bridge, (
+      call,
+    ) async {
+      Directory('${call.arguments}.json.tmp').createSync();
+      return {'rows': []};
+    });
+    await tester.runAsync(() async {
+      await state.record();
+    });
+    expect(state.error, 31);
+    for (var i = 0; i < 4; i++) {
+      state.update(() {
+        prefs.lang = i;
+      });
+      await tester.pump();
+      expect(find.textContaining(originalSaved.split('|')[i]), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    expect(File('${dir.path}/2.mp4').readAsStringSync(), 'incoming');
+  });
+  for (final code in ['multiple', 'bad']) {
+    testWidgets('camera original survives $code and history retry', (
+      tester,
+    ) async {
+      final state = await screen(tester);
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(bridge, (
+        call,
+      ) async {
+        calls.add(call.method);
+        expect(call.arguments, '${dir.path}/2.mp4');
+        throw PlatformException(code: code);
+      });
+      await tester.runAsync(() async {
+        await state.record();
+      });
+      await tester.pump();
+      final copy = File('${dir.path}/2.mp4');
+      expect(copy.readAsStringSync(), 'incoming');
+      expect(metadata(copy).existsSync(), isFalse);
+      expect(state.busy, isFalse);
+      expect(state.running, isFalse);
+      expect(find.textContaining('原片已保存'), findsOneWidget);
+      // Recreate the app state with only the on-disk library.
+      await tester.pumpWidget(const SizedBox());
+      final reopened = await screen(tester);
+      reopened.history();
+      await settleIO(tester, find.byIcon(Icons.delete_outline));
+      expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));
+      await tester.tap(find.byType(ListTile).first);
+      await tester.pump();
+      await settleIO(tester, find.textContaining('原片已保存'));
+      expect(calls, ['analyze', 'session']);
+      expect(copy.readAsStringSync(), 'incoming');
+    });
+  }
+  testWidgets('100 same-clock captures survive analysis errors byte for byte', (
+    tester,
+  ) async {
+    final fixture = File('assets/straight.mp4');
+    final state = await screen(tester, fixture: fixture);
+    var calls = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(bridge, (
+      call,
+    ) async {
+      calls++;
+      throw PlatformException(code: 'bad');
+    });
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100; i++) {
+        await state.record();
+      }
+    });
+    await tester.pump();
+    expect(calls, 100);
+    expect(dir.listSync(), hasLength(101));
+    expect(movie.readAsStringSync(), 'old');
+    final bytes = fixture.readAsBytesSync();
+    for (var id = 2; id <= 101; id++) {
+      final copy = File('${dir.path}/$id.mp4').readAsBytesSync();
+      expect(copy.length, bytes.length);
+      for (var i = 0; i < bytes.length; i++) {
+        if (copy[i] != bytes[i]) fail('capture $id differs at byte $i');
+      }
+    }
+  });
   testWidgets('fixed clock import collision protects existing files', (
     tester,
   ) async {

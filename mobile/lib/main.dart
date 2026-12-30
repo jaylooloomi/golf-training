@@ -294,6 +294,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
 
   bool selecting = false;
   int? error;
+  bool retained = false;
   Future<Directory> get clipDirectory async =>
       widget.library ??
       await Directory(
@@ -422,10 +423,12 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
       busy = true;
       selecting = source != null;
       error = null;
+      retained = false;
     });
     VideoPlayerController? next;
     File? pending;
     bool wroteLabels = false;
+    bool originalAvailable = saved != null;
     try {
       await video?.pause();
       File file;
@@ -446,9 +449,19 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
           stopSession();
           return;
         }
-        file = await reserveClip(await clipDirectory, widget.clock());
-        pending = file;
-        await picked.saveTo(file.path);
+        final staging = await reserveClip(await clipDirectory, widget.clock());
+        pending = staging;
+        await picked.saveTo(staging.path);
+        if (await staging.length() == 0) {
+          throw const FileSystemException('Empty recording');
+        }
+        file = await staging.rename(
+          staging.path.substring(0, staging.path.length - '.part'.length),
+        );
+        // Camera footage has no other durable copy. Analysis and playback
+        // failures must not roll back a successfully saved original.
+        originalAvailable = source == ImageSource.camera;
+        pending = originalAvailable ? null : file;
       }
       Meta? previous;
       if (saved != null) {
@@ -537,6 +550,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
     } catch (issue) {
       stopSession();
       error = clipError(issue);
+      retained = originalAvailable;
       active = null;
       info = {};
       groups = [];
@@ -779,7 +793,11 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
                             child: Padding(
                               padding: const EdgeInsets.all(32),
                               child: Text(
-                                error == null ? t(8) : t(error!),
+                                error == null
+                                    ? t(8)
+                                    : retained
+                                    ? '${error == 31 ? l(writeError) : t(error!)}\n${l(originalSaved)}'
+                                    : t(error!),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 18,
