@@ -1,0 +1,45 @@
+name: Android sandbox
+on:
+  push:
+    branches: [qa/century]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.7
+          cache: true
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          bash tests/android/century_movie.sh
+          cd mobile
+          bash prepare.sh
+          cp ../.build/bench/hundred.mp4 assets/
+          flutter build apk --profile --target-platform android-x64 -t tool/probe.dart
+          cp build/app/outputs/flutter-apk/app-profile.apk ../probe.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash tests/android/probe.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: metrics
+          path: probe.log
