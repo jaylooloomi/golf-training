@@ -306,3 +306,13 @@ dialog[aria-labelledby="guide"] h2 { padding-right:32px }
   .channel label svg { display:none }
   #modelNote { min-height:calc(5.1em + 14px) }
 }
+
+.stage:has(#videoError:not([hidden])) :is(.picture,#observation,#frame) { visibility:hidden }
+#videoError { width:min(92%, 320px); padding:18px; text-align:center; font-size:14px }
+#videoError p { min-height:6em; margin:0 0 10px }
+#retry,#peak { justify-content:center; border-radius:9px; min-height:44px; font-size:14px }
+#retry { width:144px; background:var(--lime); color:#102118; margin:auto; font-weight:700 }
+#peak { width:100%; border:1px solid #405449; color:var(--green); margin-bottom:8px }
+#peak:hover { background:#23312c }
+#sim { position:absolute; bottom:14px; right:8px; color:#d3e1d9; background:#0b1210db; border-radius:6px; font-size:11px; padding:5px 7px; pointer-events:none }
+.player :disabled,#peak:disabled,#locate:disabled,#strip[inert] { opacity:.45; cursor:default }

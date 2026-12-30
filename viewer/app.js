@@ -25,7 +25,7 @@ const finite = Number.isFinite;
 const format = (n, unit, digits = 1) => finite(n) ? n.toFixed(digits) + unit : '—';
 const hasPoint = frame => finite(frame.x) && finite(frame.y);
 let data, frames, current, preview, animation, activeMark;
-let source, pending;
+let source, pending, queued = false;
 const videoSync = typeof video.requestVideoFrameCallback === 'function';
 
 function makeMenu(cases) {
@@ -99,8 +99,7 @@ function select(item, button) {
     const ratio = nearest(truth.impact) / (frames.length - 1);
     $('impactMark').style.left = `calc(${ratio * 100}% + ${6 - 14 * ratio}px)`;
   }
-  $('videoError').hidden = true;
-  $('loading').hidden = false;
+  queued = false;
   report();
   preview = true;
   const index = finite(truth.impact) ? nearest(truth.impact + .28) : Math.floor(frames.length / 2);
@@ -110,6 +109,8 @@ function select(item, button) {
 }
 
 async function loadMovie(filename) {
+  setFailure(false);
+  $('loading').hidden = false;
   pending?.abort();
   pending = new AbortController();
   const { signal } = pending;
@@ -135,7 +136,12 @@ async function loadMovie(filename) {
   video.src = source || filename;
   video.playbackRate = Number($('speed').value);
   video.onloadedmetadata = () => {
+    if (signal.aborted) return;
     if (video.paused) setPosition(current);
+    if (queued) {
+      queued = false;
+      toggle();
+    }
   };
 }
 
@@ -182,6 +188,18 @@ function report() {
     frame.mark.setAttribute('aria-label', frame.mark.title);
   }
 
+  // Only visible, paired observations have a finite position error.
+  const peak = frames.reduce((best, f) =>
+    finite(f.distance) && (!best || f.distance > best.distance) ? f : best, null);
+  $('peak').hidden = !peak;
+  if (peak) {
+    $('peak').textContent = t('peak') + ' · ' + format(peak.distance, ' px', 2) + ' · #' + (peak.index + 1);
+    $('peak').onclick = () => {
+      $('showTruth').checked = $('showPath').checked = true;
+      seek(peak.index);
+      video.scrollIntoView({ block: 'nearest' });
+    };
+  }
   const first = frames.find(f => f.state === 'miss' || f.state === 'error');
   let target = 0, reason = '';
   if (empty) {
@@ -246,29 +264,52 @@ function draw(index) {
     t(f.state || 'invisible') + (finite(f.distance) ? ' · ' + format(f.distance, ' px', 2) : '') : '';
 }
 function seek(index) {
+  if (!$('videoError').hidden) return;
+  queued = false;
   video.pause();
+  setButton();
   preview = false;
   index = Math.max(0, Math.min(index, frames.length - 1));
   if (video.readyState) setPosition(index);
   draw(index);
 }
 function setButton() {
-  const label = t(video.paused ? 'play' : 'pause');
+  const paused = video.paused && !queued;
+  const label = t(!$('videoError').hidden ? 'retry' : paused ? 'play' : 'pause');
   $('play').setAttribute('aria-label', label);
   $('play').title = label + ' (' + t('space') + ')';
-  $('playIcon').setAttribute('d', video.paused ? 'M6 3 20 12 6 21Z' : 'M5 4h5v16H5ZM14 4h5v16h-5Z');
+  $('playIcon').setAttribute('d', paused ? 'M6 3 20 12 6 21Z' : 'M5 4h5v16H5ZM14 4h5v16h-5Z');
 }
 function toggle() {
-  if (!video.hasAttribute('src')) return;
+  if (!$('videoError').hidden) return $('retry').click();
+  if (!video.readyState) {
+    queued = !queued;
+    setButton();
+    return;
+  }
   if (!video.paused) return video.pause();
   if (preview || current === frames.length - 1) seek(0);
+  const request = pending;
   video.play().catch(error => {
+    if (request !== pending) return;
     if (error.name !== 'AbortError') showVideoError();
   });
 }
+$('retry').onclick = event => {
+  event.stopPropagation();
+  loadMovie(data.video);
+  $('play').focus({ preventScroll: true });
+};
+function setFailure(failed) {
+  $('videoError').hidden = !failed;
+  for (const id of ['back', 'forward', 'scrub', 'peak', 'locate']) $(id).disabled = failed;
+  $('strip').inert = failed;
+  setButton();
+}
 function showVideoError() {
+  queued = false;
   $('loading').hidden = true;
-  $('videoError').hidden = false;
+  setFailure(true);
 }
 function sync() {
   if (video.paused) return;
@@ -307,7 +348,7 @@ $('forward').onclick = () => seek(current + 1);
 $('scrub').oninput = event => seek(Number(event.target.value));
 $('speed').onchange = event => { video.playbackRate = Number(event.target.value); };
 for (const id of ['showPath', 'showTruth', 'showErrors']) $(id).onchange = () => draw(current);
-$('help').onclick = () => { video.pause(); $('guide').closest('dialog').showModal(); };
+$('help').onclick = () => { queued = false; setButton(); video.pause(); $('guide').closest('dialog').showModal(); };
 document.onkeydown = event => {
   if (!$('languages').hidden || !data || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
   if (event.target.matches('select, input')) return;
