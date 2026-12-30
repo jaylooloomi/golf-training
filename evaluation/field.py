@@ -14,18 +14,61 @@ def field_report(rows):
     seen, timings = set(), []
     positives = negatives = found = false = manual = unreviewed = 0
     visible = covered = 0
-    for entry in rows:
-        key = (entry['device'], entry['id'])
+    required = ('device', 'id', 'actual', 'hits', 'ms')
+    if isinstance(rows, csv.DictReader):
+        header = rows.fieldnames or []
+        for name in required:
+            if name not in header:
+                raise ValueError(f"Row 1: missing {name}")
+        for name in header:
+            if not name or header.count(name) != 1:
+                raise ValueError(f"Row 1: invalid column {name!r}")
+
+    for index, entry in enumerate(rows, 2):
+        line = getattr(rows, 'line_num', index)
+
+        def invalid(name):
+            raise ValueError(f"Row {line}: invalid {name}")
+
+        def integer(name):
+            value = str(entry.get(name, '')).strip()
+            if not value.isascii() or not value.isdecimal() or len(value) > 18:
+                invalid(name)
+            return int(value)
+
+        if None in entry:
+            invalid('extra column')
+        for name, value in entry.items():
+            if value is None:
+                invalid(name)
+        for name in required[:2]:
+            if not str(entry.get(name, '')).strip():
+                invalid(name)
+        key = tuple(str(entry[name]).strip() for name in required[:2])
         if key in seen:
-            raise ValueError(f"Duplicate clip {key}")
+            invalid('duplicate device/id')
         seen.add(key)
-        if not entry['actual'].strip():
+        v, c = (str(entry.get(k, '')).strip() for k in ('visible', 'covered'))
+        if v or c:
+            v, c = integer('visible'), integer('covered')
+            if c > v:
+                invalid('covered')
+        if 'actual' not in entry:
+            invalid('actual')
+        blank = not str(entry['actual']).strip()
+        if not blank or 'hits' in entry:
+            hits = integer('hits')
+        if not blank or 'ms' in entry:
+            try:
+                ms = float(entry.get('ms', ''))
+            except (ValueError, TypeError, OverflowError):
+                invalid('ms')
+            if ms < 0 or not isfinite(ms):
+                invalid('ms')
+        if blank:
             unreviewed += 1
             continue
-        actual, hits = int(entry['actual']), int(entry['hits'])
-        ms = float(entry['ms'])
-        if min(hits, actual, ms) < 0 or not isfinite(ms):
-            raise ValueError(f"Invalid counts {key}")
+        actual = integer('actual')
         if actual > 1:
             # Total counts do not establish that individual events line up.
             manual += 1
@@ -34,15 +77,12 @@ def field_report(rows):
         bucket = entry.get('cohort', '')
         if bucket:
             if bucket not in TARGETS or (bucket == 'empty') != (actual == 0):
-                raise ValueError(f"Invalid cohort {key}")
+                invalid('cohort')
             buckets[bucket] += 1
         if actual:
             positives += 1
             found += int(hits == 1)
-            if entry.get('visible', ''):
-                v, c = int(entry['visible']), int(entry['covered'])
-                if not 0 <= c <= v:
-                    raise ValueError(f"Invalid frame labels {key}")
+            if v:
                 covered += c
                 visible += v
         else:

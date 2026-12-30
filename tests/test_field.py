@@ -23,3 +23,20 @@ class FieldTests(unittest.TestCase):
         self.assertEqual(result['remaining']['day'], TARGETS['day']-1)
         with self.assertRaises(ValueError):
             field_report(data+data)
+
+    def test_csv_validation(self):
+        import csv
+        from io import StringIO
+        header = 'device,id,actual,hits,ms,visible,covered\n'
+        for data, error in [('wrong\n', '1.*device'),
+                            (header+'d,1', '2.*actual'),
+                            (header+',1,1,1,3,,', '2.*device'),
+                            (header+'d, ,1,1,3,,', '2.*id'),
+                            (header+'d,1,1,1,3,,1', '2.*visible'),
+                            (header+'d,1,1,1,nan,,', '2.*ms'),
+                            (header+'d,1,1,1.2,3,,', '2.*hits'),
+                            (header+'d,1,1,1,3,,,extra', '2.*column')]:
+            with self.subTest(data=data), self.assertRaisesRegex(ValueError, error):
+                field_report(csv.DictReader(StringIO(data)))
+        rows = csv.DictReader(StringIO(header+'d,1,,0,5,,'))
+        self.assertEqual(field_report(rows)['unreviewed'], 1)
