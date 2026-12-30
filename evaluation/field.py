@@ -40,7 +40,7 @@ def field_report(rows):
             invalid('extra column')
         for name, value in entry.items():
             if value is None:
-                invalid(name)
+                raise ValueError(f"Row {line}: 欄數不足，缺少 {name}")
         for name in required[:2]:
             if not str(entry.get(name, '')).strip():
                 invalid(name)
@@ -101,5 +101,14 @@ def field_report(rows):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('csv', type=Path)
-    with parser.parse_args().csv.open(encoding='utf-8-sig', newline='') as src:
-        print(json.dumps(field_report(csv.DictReader(src)), indent=2))
+    path = parser.parse_args().csv
+    try:
+        with path.open(encoding='utf-8-sig', newline='') as src:
+            rows = csv.DictReader(src, strict=True)
+            try:
+                report = field_report(rows)
+            except csv.Error as exc:
+                raise ValueError(f"Row {rows.reader.line_num}: CSV {exc}") from exc
+    except (ValueError, OSError) as exc:
+        parser.exit(1, ' '.join(str(exc).splitlines()) + '\n')
+    print(json.dumps(report, indent=2))
