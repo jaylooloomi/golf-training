@@ -17,9 +17,21 @@ class SlowCamera extends CameraController {
   final events = <String>[];
   @override
   Future<void> initialize() async {
-    value = value.copyWith(
+    value = const CameraValue(
+      description: back,
       isInitialized: true,
-      previewSize: const Size(360, 640),
+      isRecordingVideo: false,
+      isTakingPicture: false,
+      isStreamingImages: false,
+      isRecordingPaused: false,
+      flashMode: FlashMode.auto,
+      exposureMode: ExposureMode.auto,
+      focusMode: FocusMode.auto,
+      exposurePointSupported: false,
+      focusPointSupported: false,
+      deviceOrientation: DeviceOrientation.portraitUp,
+      recordingOrientation: DeviceOrientation.portraitUp,
+      previewSize: Size(360, 640),
     );
   }
 
@@ -55,45 +67,76 @@ class SlowCamera extends CameraController {
   }
 }
 
+Future<void> openCamera(
+  WidgetTester tester,
+  SlowCamera camera,
+  Future<bool> Function() safety,
+) async {
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    bridge,
+    (call) async => call.method == 'safe' ? await safety() : <int>[],
+  );
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (ctx) => TextButton(
+          onPressed: () => Navigator.push(
+            ctx,
+            MaterialPageRoute(
+              builder: (_) => Capture(
+                hint: 'hint',
+                lang: 0,
+                backlight: false,
+                autoStart: true,
+                failure: 'failed',
+                denied: 'denied',
+                devices: () async => [back],
+                createController: (_, _) => camera,
+              ),
+            ),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pump();
+}
+
 void main() {
+  testWidgets('periodic safety check stops after 12 seconds without overlap', (
+    tester,
+  ) async {
+    final camera = SlowCamera();
+    final stalled = Completer<bool>();
+    var checks = 0;
+    await openCamera(tester, camera, () async {
+      if (++checks == 1) return true;
+      return stalled.future;
+    });
+    camera.pending.complete();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 11));
+    expect(checks, 2);
+    expect(camera.events, ['start']);
+    await tester.pump(const Duration(seconds: 1));
+    expect(camera.events, ['start', 'stop']);
+    stalled.complete(true);
+    await tester.pumpAndSettle();
+    expect(camera.events, ['start', 'stop', 'dispose']);
+  });
   for (final seconds in [13, 25, 1]) {
     testWidgets('capture releases delayed start at ${seconds}s', (
       tester,
     ) async {
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       final camera = SlowCamera();
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        bridge,
-        (call) async => call.method == 'safe' ? true : <int>[],
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (ctx) => TextButton(
-              onPressed: () => Navigator.push(
-                ctx,
-                MaterialPageRoute(
-                  builder: (_) => Capture(
-                    hint: 'hint',
-                    lang: 0,
-                    backlight: false,
-                    autoStart: true,
-                    failure: 'failed',
-                    denied: 'denied',
-                    devices: () async => [back],
-                    createController: (_, _) => camera,
-                  ),
-                ),
-              ),
-              child: const Text('open'),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump();
+      await openCamera(tester, camera, () async => true);
       expect(camera.events, ['start']);
       if (seconds == 1) {
         tester.binding.handleAppLifecycleStateChanged(

@@ -23,7 +23,7 @@ Future<File> reserveClip(Directory dir, DateTime now) async {
   }
   for (var id = now.millisecondsSinceEpoch; ; id++) {
     if (taken.contains('$id')) continue;
-    final movie = File('${dir.path}/$id.mp4.part');
+    final movie = File('${dir.path}/$id.mp4.importing');
     try {
       await movie.create(exclusive: true);
       // A concurrent writer may have published this ID since dir.list().
@@ -39,20 +39,88 @@ Future<File> reserveClip(Directory dir, DateTime now) async {
 }
 
 File metadata(File file) => File('${file.path}.json');
-Future<void> persist(File file, Meta data, {bool requireMovie = false}) async {
+
+// Only a completed copy receives the extension watched by history.
+File publishClip(File staged) {
+  if (!staged.path.endsWith('.mp4.importing'))
+    throw ArgumentError.value(staged.path);
+  final path = staged.path.substring(
+    0,
+    staged.path.length - '.importing'.length,
+  );
+  if (staged.lengthSync() == 0 ||
+      FileSystemEntity.typeSync(path, followLinks: false) !=
+          FileSystemEntityType.notFound) {
+    throw FileSystemException('Cannot publish import', path);
+  }
+  return staged.renameSync(path);
+}
+
+// Serialize each clip's read-modify-write cycle, including replay updates.
+final _writes = <String, Future<void>>{};
+Future<T> _withWriter<T>(File file, Future<T> Function() write) async {
+  final key = file.absolute.uri.normalizePath().toString();
+  final previous = _writes[key];
+  final done = Completer<void>();
+  _writes[key] = done.future;
+  try {
+    if (previous != null) await previous;
+    return await write();
+  } finally {
+    if (identical(_writes[key], done.future)) _writes.remove(key);
+    done.complete();
+  }
+}
+
+Future<void> persist(File file, Meta data, {bool requireMovie = false}) =>
+    _withWriter(file, () => _replaceMetadata(file, data, requireMovie));
+
+Future<File> _claimTemporary(File side) async {
+  // A collision may be an interrupted write or a live writer. Never reuse it.
+  for (var i = 0; ; i++) {
+    final candidate = File('${side.path}.tmp${i == 0 ? '' : '.$i'}');
+    try {
+      return await candidate.create(exclusive: true);
+    } on PathExistsException {
+      if (await FileSystemEntity.type(candidate.path, followLinks: false) !=
+          FileSystemEntityType.file)
+        rethrow;
+    }
+  }
+}
+
+Future<void> _replaceMetadata(File file, Meta data, bool requireMovie) async {
   final side = metadata(file);
-  final tmp = File('${side.path}.tmp');
-  await tmp.create(exclusive: true);
+  final tmp = await _claimTemporary(side);
   try {
     await tmp.writeAsString(jsonEncode(data), flush: true);
     if (requireMovie && !file.existsSync())
       throw FileSystemException('Clip no longer exists', file.path);
     tmp.renameSync(side.path);
   } catch (_) {
-    if (tmp.existsSync()) tmp.deleteSync();
+    try {
+      tmp.deleteSync();
+    } on FileSystemException {
+      // Preserve the original error. A later write will skip this path.
+    }
     rethrow;
   }
 }
+
+Future<Meta> updateMetadata(File file, Meta current, Meta changes) =>
+    _withWriter(file, () async {
+      Meta? latest;
+      try {
+        latest = await readMeta(file);
+        if (latest == null)
+          throw FileSystemException('Invalid annotations', file.path);
+      } on PathNotFoundException {
+        if (!file.existsSync() || metadata(file).existsSync()) rethrow;
+      }
+      final updated = <String, dynamic>{...latest ?? current, ...changes};
+      await _replaceMetadata(file, updated, true);
+      return updated;
+    });
 
 Future<Meta?> readMeta(
   File file, {
@@ -76,18 +144,10 @@ Meta measurement(Meta? previous, Meta analysis, {required bool history}) {
   return {...previous, 'replay': analysis};
 }
 
-Future<Meta> saveLabels(
-  File file,
-  Meta current,
-  Map<String, String> values,
-) async {
-  final updated = <String, dynamic>{
-    ...current,
-    for (final v in values.entries) v.key: num.tryParse(v.value),
-  };
-  await persist(file, updated, requireMovie: true);
-  return updated;
-}
+Future<Meta> saveLabels(File file, Meta current, Map<String, String> values) =>
+    updateMetadata(file, current, {
+      for (final v in values.entries) v.key: num.tryParse(v.value),
+    });
 
 // Unlinking the movie commits deletion. Recover the staged labels on failure
 // or after process death. No await between staging and commit.
