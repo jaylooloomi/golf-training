@@ -12,6 +12,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
 part 'field.dart';
+part 'clip_store.dart';
+part 'pair_review.dart';
 part 'capture.dart';
 part 'dashboard.dart';
 
@@ -204,7 +206,26 @@ class Practice extends StatefulWidget {
   State<Practice> createState() => _PracticeState();
 }
 
-class _PracticeState extends State<Practice> {
+class _PracticeState extends State<Practice> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed && running) stopSession();
+  }
+
+  Future<void> savePreferences() async {
+    try {
+      await prefs.write();
+    } catch (_) {
+      if (mounted) notice(l(writeError));
+    }
+  }
+
   late final FieldSettings prefs = widget.settings ?? FieldSettings();
   int get lang => prefs.lang;
   int music = 0, label = 21;
@@ -262,11 +283,26 @@ class _PracticeState extends State<Practice> {
 
   bool selecting = false;
   int? error;
-  Future<Directory> get folder async => Directory(
-    '${(await getApplicationDocumentsDirectory()).path}/shots',
-  ).create(recursive: true);
+  Future<Directory> get folder async {
+    final dir = await Directory(
+      '${(await getApplicationDocumentsDirectory()).path}/shots',
+    ).create(recursive: true);
+    await for (final f in dir.list(followLinks: false)) {
+      if (f is File &&
+          RegExp(
+            r'^\d+\.mp4\.json\.deleting$',
+          ).hasMatch(f.uri.pathSegments.last)) {
+        recoverDeletion(
+          File(f.path.substring(0, f.path.length - '.json.deleting'.length)),
+        );
+      }
+    }
+    return dir;
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     restart?.cancel();
     video?.dispose();
     player.dispose();
@@ -397,7 +433,9 @@ class _PracticeState extends State<Practice> {
         pending = file;
         await picked.saveTo(file.path);
       }
-      final previous = saved == null ? null : await readMeta(file);
+      final previous = saved == null
+          ? null
+          : await loadMeasurement(file, () => notice(l(badMetadata)));
       final watch = Stopwatch()..start();
       final result = (await bridge.invokeMapMethod<String, dynamic>(
         prefs.multi || saved != null ? 'session' : 'analyze',
@@ -406,20 +444,20 @@ class _PracticeState extends State<Practice> {
       watch.stop();
       final shots = splitShots(result.remove('rows') as List);
       final samples = shots.isEmpty ? <Sample>[] : shots.first;
-      final summary = <String, dynamic>{
+      final analysis = <String, dynamic>{
         'club': clubs[prefs.club],
         'scene': prefs.scene,
         'source': source?.name ?? 'old',
-        ...?previous,
         ...result,
         'hits': shots.length,
         'ms': watch.elapsedMilliseconds,
         'dxPct': shots.map(dx).toList(),
         'launchUs': shots.map((shot) => shot.first.us).toList(),
       };
+      final summary = measurement(previous, analysis, history: saved != null);
       if (demo == null) {
         summary['id'] = int.parse(file.uri.pathSegments.last.split('.').first);
-        await persist(file, summary);
+        await persist(file, summary, requireMovie: true);
       }
       await video?.dispose();
       video = null;
@@ -483,8 +521,7 @@ class _PracticeState extends State<Practice> {
       if (mounted) setState(() => busy = false);
       await next?.dispose();
       if (pending != null) {
-        if (await pending.exists()) await pending.delete();
-        if (await metadata(pending).exists()) await metadata(pending).delete();
+        if (await pending.exists()) await deleteClip(pending);
       }
     }
   }
@@ -536,8 +573,19 @@ class _PracticeState extends State<Practice> {
                             ),
                           );
                           if (ok == true) {
+                            try {
+                              await deleteClip(f);
+                            } on FileSystemException {
+                              if (ctx.mounted)
+                                await showDialog<void>(
+                                  context: ctx,
+                                  builder: (_) =>
+                                      AlertDialog(content: Text(l(writeError))),
+                                );
+                              return;
+                            }
                             if (active?.path == f.path) {
-                              await video?.dispose();
+                              final previous = video;
                               if (mounted)
                                 setState(() {
                                   video = null;
@@ -546,10 +594,8 @@ class _PracticeState extends State<Practice> {
                                   groups = [];
                                   info = {};
                                 });
+                              await previous?.dispose();
                             }
-                            await f.delete();
-                            if (await metadata(f).exists())
-                              await metadata(f).delete();
                             if (ctx.mounted) refresh(() => files.remove(f));
                           }
                         },
@@ -630,7 +676,7 @@ class _PracticeState extends State<Practice> {
                   PopupMenuButton<int>(
                     onSelected: (n) {
                       setState(() => prefs.lang = n);
-                      if (widget.settings != null) prefs.write();
+                      if (widget.settings != null) savePreferences();
                     },
                     initialValue: lang,
                     itemBuilder: (_) => [

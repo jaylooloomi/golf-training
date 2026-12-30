@@ -113,22 +113,6 @@ double? dx(List<Sample> list) =>
     list.length < 2 ? null : 100 * (list.last.p.dx - list.first.p.dx);
 ({int start, int end}) window(int impact, int total) =>
     (start: max(0, impact - 3000000), end: min(total, impact + 5000000));
-File metadata(File file) => File('${file.path}.json');
-Future<void> persist(File file, Meta data) async {
-  final side = metadata(file);
-  final tmp = File('${side.path}.tmp');
-  await tmp.writeAsString(jsonEncode(data), flush: true);
-  await tmp.rename(side.path);
-}
-
-Future<Meta?> readMeta(File file) async {
-  try {
-    return jsonDecode(await metadata(file).readAsString()) as Meta;
-  } catch (_) {
-    return null;
-  }
-}
-
 String csv(List<Meta> entries) {
   const keys = [
     'id',

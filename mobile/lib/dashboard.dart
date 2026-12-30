@@ -74,7 +74,7 @@ extension FieldViews on _PracticeState {
     final entries = <Meta>[];
     await for (final f in dir.list()) {
       if (f is! File || !f.path.endsWith('.mp4')) continue;
-      final item = await readMeta(f);
+      final item = await loadMeasurement(f, () => notice(l(badMetadata)));
       if (item != null) entries.add(item);
     }
     entries.sort((a, b) => (b['id'] as int).compareTo(a['id']));
@@ -94,6 +94,7 @@ extension FieldViews on _PracticeState {
     final activeFile = active;
     final stored = activeFile != null && label == 21;
     final form = GlobalKey<FormState>();
+    bool saving = false, failed = false;
     final values = <String, String>{};
     double speed = 55, launch = 14;
     String? filter;
@@ -302,13 +303,34 @@ extension FieldViews on _PracticeState {
                               return null;
                             },
                           ),
+                        if (failed) Text(l(writeError)),
                         FilledButton(
-                          onPressed: () {
-                            if (form.currentState!.validate()) {
-                              form.currentState!.save();
-                              Navigator.pop(ctx, 'save');
-                            }
-                          },
+                          onPressed: saving
+                              ? null
+                              : () async {
+                                  if (saving ||
+                                      !stored ||
+                                      !form.currentState!.validate())
+                                    return;
+                                  form.currentState!.save();
+                                  refresh(() => saving = true);
+                                  try {
+                                    final updated = await saveLabels(
+                                      activeFile,
+                                      info,
+                                      values,
+                                    );
+                                    if (mounted && active == activeFile)
+                                      update(() => info = updated);
+                                    if (ctx.mounted) Navigator.pop(ctx, 'save');
+                                  } catch (_) {
+                                    if (ctx.mounted)
+                                      refresh(() {
+                                        saving = false;
+                                        failed = true;
+                                      });
+                                  }
+                                },
                           child: Text(l(save)),
                         ),
                       ],
@@ -509,7 +531,7 @@ extension FieldViews on _PracticeState {
         },
       ),
     );
-    await prefs.write();
+    unawaited(savePreferences());
     if (!mounted || result == null) return;
     if (result == 'camera') return record();
     if (result == 'file') return load(source: ImageSource.gallery);
@@ -525,7 +547,7 @@ extension FieldViews on _PracticeState {
           builder: (_) => PairReview(
             video!,
             File('${dir.path}/$id.mp4'),
-            points.first.us,
+            groups.first.first.us,
             entry['launchUs'][0],
             lang,
           ),
@@ -537,8 +559,6 @@ extension FieldViews on _PracticeState {
     if (result.startsWith('shot'))
       return replay(int.parse(result.substring(4)));
     if (result == 'save' && stored) {
-      for (final v in values.entries) info[v.key] = num.tryParse(v.value);
-      await persist(activeFile, info);
       notice(l('已儲存|Saved|保存済み|저장됨'));
     } else if (result == 'export') {
       try {
@@ -589,133 +609,4 @@ class Dispersion extends CustomPainter {
 
   @override
   bool shouldRepaint(Dispersion old) => true;
-}
-
-// Both videos use their own observed launch timestamp as time zero.
-class PairReview extends StatefulWidget {
-  final VideoPlayerController first;
-  final File other;
-  final int a, b, lang;
-  const PairReview(
-    this.first,
-    this.other,
-    this.a,
-    this.b,
-    this.lang, {
-    super.key,
-  });
-  @override
-  State<PairReview> createState() => _PairReviewState();
-}
-
-class _PairReviewState extends State<PairReview> {
-  late final VideoPlayerController second = VideoPlayerController.file(
-    widget.other,
-    videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-  );
-  late final Duration original = widget.first.value.position;
-  bool ready = false, failed = false, seeking = false;
-  double offset = 0, lo = 0, hi = 0;
-  @override
-  void initState() {
-    super.initState();
-    prepare();
-  }
-
-  Future<void> prepare() async {
-    try {
-      await second.initialize();
-      await second.setVolume(0);
-      lo = -min(3000000, min(widget.a, widget.b)).toDouble();
-      hi = min(
-        5000000,
-        min(
-          widget.first.value.duration.inMicroseconds - widget.a,
-          second.value.duration.inMicroseconds - widget.b,
-        ),
-      ).toDouble();
-      if (hi <= lo || hi < 0) throw StateError('No overlap');
-      if (!mounted) return;
-      await move(0);
-      if (mounted) setState(() => ready = true);
-    } catch (_) {
-      if (mounted) setState(() => failed = true);
-    }
-  }
-
-  Future<void> move(double delta) async {
-    if (seeking || !mounted) return;
-    seeking = true;
-    try {
-      await Future.wait([
-        widget.first.seekTo(Duration(microseconds: widget.a + delta.round())),
-        second.seekTo(Duration(microseconds: widget.b + delta.round())),
-      ]);
-      if (mounted) setState(() => offset = delta);
-    } catch (_) {
-      if (mounted) setState(() => failed = true);
-    } finally {
-      seeking = false;
-    }
-  }
-
-  @override
-  void dispose() {
-    second.dispose();
-    widget.first.seekTo(original);
-    super.dispose();
-  }
-
-  Widget pane(VideoPlayerController c) => Expanded(
-    child: Center(
-      child: AspectRatio(
-        aspectRatio: c.value.aspectRatio,
-        child: VideoPlayer(c),
-      ),
-    ),
-  );
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(tr(widget.lang, '同步比較|Compare swings|同期比較|동기 비교')),
-    ),
-    body: SafeArea(
-      child: failed
-          ? Center(child: Text(tr(widget.lang, unknown)))
-          : !ready
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Expanded(
-                  child: Row(children: [pane(widget.first), pane(second)]),
-                ),
-                Text('${(offset / 1000).round()} ms'),
-                Slider(
-                  min: lo,
-                  max: hi,
-                  value: offset,
-                  onChanged: (v) => setState(() => offset = v),
-                  onChangeEnd: move,
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left),
-                      onPressed: () => move(max(lo, offset - 16667)),
-                    ),
-                    TextButton(
-                      onPressed: () => move(0),
-                      child: const Text('0 ms'),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right),
-                      onPressed: () => move(min(hi, offset + 16667)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-    ),
-  );
 }

@@ -8,8 +8,10 @@ class Capture extends StatefulWidget {
     required this.autoStart,
     required this.failure,
     required this.denied,
+    this.devices = availableCameras,
     super.key,
   });
+  final Future<List<CameraDescription>> Function() devices;
   final int lang;
   final bool backlight, autoStart;
   final String hint, failure, denied;
@@ -20,6 +22,47 @@ class Capture extends StatefulWidget {
 class _CaptureState extends State<Capture> with WidgetsBindingObserver {
   CameraController? camera;
   Timer? timer;
+  CaptureAttempt attempt = CaptureAttempt();
+  bool automatic = false, adjusting = false, leaving = false;
+  Completer<void>? permissionPause;
+  bool get foreground =>
+      mounted &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      ModalRoute.of(context)?.isCurrent == true;
+  bool valid(CameraController c) =>
+      foreground && identical(camera, c) && !attempt.cancelled;
+
+  final released = Expando<bool>();
+  Future<void> release(CameraController c, {bool stop = false}) async {
+    if (released[c] == true) return;
+    released[c] = true;
+    if (stop && c.value.isRecordingVideo) {
+      try {
+        await c.stopVideoRecording().timeout(CaptureAttempt.limit);
+      } catch (_) {}
+    }
+    try {
+      await c.dispose().timeout(CaptureAttempt.limit);
+    } catch (_) {
+      if (mounted) message(widget.failure);
+    }
+  }
+
+  Future<void> retry() async {
+    if (!foreground || working) return;
+    leaving = false;
+    setState(() {
+      working = true;
+      error = null;
+      locked = false;
+      elapsed = 0;
+    });
+    await attempt.cleanupDone;
+    if (!foreground) return;
+    attempt = CaptureAttempt();
+    initialize();
+  }
+
   String? error;
   bool working = true;
   int elapsed = 0;
@@ -34,18 +77,25 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
   }
 
   Future<void> exposure(double value) async {
+    final c = camera;
+    if (c == null || adjusting) return;
+    setState(() => adjusting = true);
     try {
-      final adjusted = await camera!.setExposureOffset(
+      final adjusted = await c.setExposureOffset(
         value.clamp(minEv, maxEv).toDouble(),
       );
-      if (mounted) setState(() => ev = adjusted);
+      if (valid(c)) setState(() => ev = adjusted);
     } catch (_) {
       message(text(unknown));
+    } finally {
+      if (mounted) setState(() => adjusting = false);
     }
   }
 
   Future<void> lock() async {
-    final c = camera!;
+    final c = camera;
+    if (c == null || adjusting || working) return;
+    setState(() => adjusting = true);
     try {
       if (!locked) {
         if (c.value.focusPointSupported)
@@ -54,21 +104,25 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
           await c.setExposurePoint(const Offset(.5, .73));
         await Future<void>.delayed(const Duration(milliseconds: 400));
       }
-      if (!mounted) return;
+      if (!valid(c)) return;
       await c.setFocusMode(locked ? FocusMode.auto : FocusMode.locked);
       await c.setExposureMode(locked ? ExposureMode.auto : ExposureMode.locked);
-      if (mounted) setState(() => locked = !locked);
+      if (valid(c)) setState(() => locked = !locked);
     } catch (_) {
+      if (!valid(c)) return;
       try {
         await c.setFocusMode(FocusMode.auto);
         await c.setExposureMode(ExposureMode.auto);
       } catch (_) {}
-      if (mounted) setState(() => locked = false);
+      if (valid(c)) setState(() => locked = false);
       message(text(unknown));
+    } finally {
+      if (mounted) setState(() => adjusting = false);
     }
   }
 
   Future<void> changeRate(int n) async {
+    if (working || adjusting) return;
     final old = camera;
     setState(() {
       fps = n == 0 ? null : n;
@@ -77,21 +131,26 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
       camera = null;
       ev = minEv = maxEv = 0;
     });
-    await old?.dispose();
-    if (mounted) await initialize();
+    try {
+      await old?.dispose();
+      if (foreground) await initialize();
+    } catch (e) {
+      fail(e);
+    }
   }
 
   @override
   void initState() {
     super.initState();
+    automatic = widget.autoStart;
     WidgetsBinding.instance.addObserver(this);
     initialize();
   }
 
   Future<void> initialize() async {
     try {
-      final devices = await availableCameras();
-      if (!mounted) return;
+      final devices = await widget.devices();
+      if (!foreground || attempt.cancelled) return;
       final back = devices.firstWhere(
         (d) => d.lensDirection == CameraLensDirection.back,
       );
@@ -103,8 +162,10 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
       );
       camera = c;
       await c.initialize();
-      if (!mounted) return;
+      await permissionPause?.future;
+      if (!valid(c)) return;
       await c.lockCaptureOrientation(DeviceOrientation.portraitUp);
+      if (!valid(c)) return;
       try {
         rates = await bridge.invokeListMethod<int>('rates', back.name) ?? [];
         minEv = await c.getMinExposureOffset();
@@ -115,9 +176,12 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
           await c.setFocusPoint(const Offset(.5, .73));
         if (widget.backlight && minEv < 0) await exposure(-1);
       } catch (_) {}
-      if (!mounted) return;
+      if (!valid(c)) return;
       setState(() => working = false);
-      if (widget.autoStart) await toggle();
+      if (automatic) {
+        automatic = false;
+        await toggle();
+      }
     } catch (e) {
       fail(e);
     }
@@ -125,6 +189,11 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
 
   void fail(Object e) {
     timer?.cancel();
+    final c = camera;
+    camera = null;
+    automatic = false;
+    attempt.cancel();
+    if (c != null) unawaited(release(c, stop: true));
     if (mounted)
       setState(() {
         error = e is CameraException && e.code.contains('AccessDenied')
@@ -136,28 +205,34 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
 
   Future<void> toggle({bool repeat = false}) async {
     final c = camera;
-    if (c == null || working || !mounted) return;
+    if (c == null || working || !valid(c)) return;
+    final current = attempt;
     setState(() => working = true);
     try {
       if (c.value.isRecordingVideo) {
         timer?.cancel();
-        final movie = await c.stopVideoRecording().timeout(
-          const Duration(seconds: 12),
-        );
-        if (mounted) Navigator.pop(context, (path: movie.path, repeat: repeat));
+        final movie = await current.stop(c.stopVideoRecording(), () async {
+          if (camera == c) {
+            camera = null;
+            await release(c);
+          }
+        });
+        if (valid(c))
+          Navigator.pop(context, (path: movie.path, repeat: repeat));
         return;
       }
-      if (await bridge.invokeMethod<bool>('safe') != true) {
-        if (mounted)
-          setState(() {
-            error = text(safety);
-            working = false;
-          });
+      final started = await current.start(
+        bridge.invokeMethod<bool>('safe').then((v) => v == true),
+        () => valid(c),
+        () => c.startVideoRecording(),
+        () => release(c, stop: true),
+      );
+      if (!valid(c)) return;
+      if (!started) {
+        fail(StateError('unsafe'));
+        if (mounted) setState(() => error = text(safety));
         return;
       }
-      if (!mounted) return;
-      await c.startVideoRecording().timeout(const Duration(seconds: 12));
-      if (!mounted) return;
       setState(() => working = false);
       // Leave a margin for the encoder before the 60 second import limit.
       timer = Timer.periodic(const Duration(seconds: 1), (t) {
@@ -169,14 +244,20 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
           checkSafety();
       });
     } catch (e) {
+      if (!identical(current, attempt) || !mounted) return;
+      if (current.cancelled && camera == c) {
+        // Late completion owns stop/dispose. Bound the wait if native never replies.
+        camera = null;
+      }
       fail(e);
     }
   }
 
   Future<void> checkSafety() async {
+    final c = camera;
     try {
       final safe = await bridge.invokeMethod<bool>('safe');
-      if (mounted && safe == false && camera?.value.isRecordingVideo == true) {
+      if (c != null && valid(c) && safe == false && c.value.isRecordingVideo) {
         message(text(safety));
         await toggle();
       }
@@ -185,11 +266,29 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused &&
-        mounted &&
-        camera?.value.isInitialized == true &&
-        ModalRoute.of(context)?.isCurrent == true) {
+    // Android's permission sheet can briefly interrupt manual initialization.
+    if (state == AppLifecycleState.inactive &&
+        !widget.autoStart &&
+        working &&
+        camera?.value.isInitialized == false) {
+      permissionPause ??= Completer<void>();
+      return;
+    }
+    permissionPause?.complete();
+    permissionPause = null;
+    if (state == AppLifecycleState.resumed || !mounted || leaving) return;
+    leaving = true;
+    automatic = false;
+
+    attempt.cancel();
+    timer?.cancel();
+    final c = camera;
+    camera = null;
+    if (c != null) unawaited(release(c, stop: true));
+    if (ModalRoute.of(context)?.isCurrent == true) {
       Navigator.pop(context);
+    } else {
+      fail(StateError('background'));
     }
   }
 
@@ -197,7 +296,10 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
   void dispose() {
     timer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    camera?.dispose();
+    permissionPause?.complete();
+    attempt.cancel();
+    final c = camera;
+    if (c != null) unawaited(release(c, stop: true));
     super.dispose();
   }
 
@@ -255,7 +357,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   PopupMenuButton<int>(
-                    enabled: !recording && !working,
+                    enabled: !recording && !working && !adjusting,
                     onSelected: changeRate,
                     itemBuilder: (_) => [
                       for (final r in [0, ...rates])
@@ -273,7 +375,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
                     ),
                   ),
                   IconButton(
-                    onPressed: working ? null : lock,
+                    onPressed: working || adjusting ? null : lock,
                     icon: Icon(locked ? Icons.lock : Icons.center_focus_strong),
                   ),
                   IconButton(
@@ -303,9 +405,13 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
                           foregroundColor: Colors.red,
                         ),
                         iconSize: 52,
-                        onPressed: error == null ? toggle : null,
+                        onPressed: error == null ? toggle : retry,
                         icon: Icon(
-                          recording ? Icons.stop : Icons.fiber_manual_record,
+                          error != null
+                              ? Icons.refresh
+                              : recording
+                              ? Icons.stop
+                              : Icons.fiber_manual_record,
                         ),
                       ),
               ),
@@ -314,5 +420,46 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
         ),
       ),
     );
+  }
+}
+
+class CaptureAttempt {
+  static const limit = Duration(seconds: 12);
+  Future<void> cleanupDone = Future.value();
+  bool cancelled = false;
+  void cancel() => cancelled = true;
+
+  Future<bool> start(
+    Future<bool> safe,
+    bool Function() valid,
+    Future<void> Function() begin,
+    Future<void> Function() cleanup,
+  ) async {
+    if (!await safe || cancelled || !valid()) return false;
+    final pending = begin();
+    try {
+      await pending.timeout(limit);
+    } on TimeoutException {
+      cancel();
+      cleanupDone = pending
+          .timeout(limit)
+          .then((_) => cleanup(), onError: (Object _) => cleanup());
+      rethrow;
+    }
+    if (cancelled || !valid()) {
+      await cleanup();
+      return false;
+    }
+    return true;
+  }
+
+  Future<T> stop<T>(Future<T> pending, Future<void> Function() release) async {
+    try {
+      return await pending.timeout(limit);
+    } on TimeoutException {
+      cancel();
+      await release();
+      rethrow;
+    }
   }
 }
