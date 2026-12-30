@@ -202,6 +202,7 @@ int clipError(Object issue) {
 class Practice extends StatefulWidget {
   final FieldSettings? settings;
   final Directory? library;
+  final VideoPlayerController Function(File)? createPlayer;
   final DateTime Function() clock;
   final Future<XFile?> Function(ImageSource)? selectClip;
   final Future<String> Function(File)? readLabels;
@@ -209,6 +210,7 @@ class Practice extends StatefulWidget {
     super.key,
     this.settings,
     this.library,
+    this.createPlayer,
     this.clock = DateTime.now,
     this.selectClip,
     this.readLabels,
@@ -449,6 +451,8 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
         file = await reserveClip(await clipDirectory, widget.clock());
         pending = file;
         await picked.saveTo(file.path);
+        file = publishClip(file);
+        pending = file;
       }
       Meta? previous;
       if (saved != null) {
@@ -481,18 +485,24 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
         'dxPct': shots.map(dx).toList(),
         'launchUs': shots.map((shot) => shot.first.us).toList(),
       };
-      final summary = measurement(previous, analysis, history: saved != null);
+      var summary = measurement(previous, analysis, history: saved != null);
       if (demo == null) {
         summary['id'] = int.parse(file.uri.pathSegments.last.split('.').first);
-        await persist(file, summary, requireMovie: true);
+        if (previous == null) {
+          await persist(file, summary, requireMovie: true);
+        } else {
+          summary = await updateMetadata(file, previous, {'replay': analysis});
+        }
         wroteLabels = true;
       }
       await video?.dispose();
       video = null;
-      next = VideoPlayerController.file(
-        file,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
+      next =
+          widget.createPlayer?.call(file) ??
+          VideoPlayerController.file(
+            file,
+            videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+          );
       await next.initialize();
       await next.setVolume(0);
       await next.setPlaybackSpeed(.25);
