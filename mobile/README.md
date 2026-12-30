@@ -29,7 +29,12 @@ keytool -list -v -keystore fairway-release.p12 -alias fairway
 
 記下 SHA-256 憑證指紋。**由主人選定備份位置**，另保留一份加密金鑰備份，密碼分開保管。從備份執行同一個 `keytool -list` 核對可讀取及指紋一致。備份完成且位置已確認才繼續。不得將金鑰、Base64、密碼貼到對話、日誌、PR、Git、成品或其他服務。
 
-在 GitHub 專案 **Settings → Environments** 建立 `android-release`，限制 Deployment branches and tags 為指定分支 `main` 和需驗收的 `feature/field-lab-03`，不放行標籤。設定 Required reviewers，由可信任審核者核對提交和工作流程後才核准。此環境只供簽署，工作設定 `deployment: false`。依 [GitHub 環境保護文件](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) 完成限制後再放入下列設定。
+**若 GitHub 環境無法設定必要審核人，請勿存入金鑰或密碼。** 工作流程中的 `if` 只限制該工作。有寫入權限的人仍可另寫工作引用同一環境，因此必須先在 GitHub 專案 **Settings → Environments → android-release** 設好以下保護，再存入任何簽章秘密。
+
+1. 在 **Deployment branches and tags** 選擇指定分支及標籤，只新增 `main` 和合併前驗收使用的 `feature/field-lab-03` 兩條分支規則，不允許任何標籤。
+2. 啟用 **Required reviewers**，指定可信任的審核人。核准前須核對提交、工作流程和待簽署成品。此環境只供簽署，工作設定 `deployment: false`。詳見 [GitHub 環境保護文件](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)。
+
+**PR #1 合併後**，從 `.github/workflows/android.yml` 的 `sign` 條件及 GitHub `android-release` 環境的分支允許名單同時移除 `feature/field-lab-03`，兩處都只保留 `main`。
 
 | 位置 | 名稱 | 用途 |
 | --- | --- | --- |
