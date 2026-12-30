@@ -9,9 +9,11 @@ class Capture extends StatefulWidget {
     required this.failure,
     required this.denied,
     this.devices = availableCameras,
+    this.createController,
     super.key,
   });
   final Future<List<CameraDescription>> Function() devices;
+  final CameraController Function(CameraDescription, int?)? createController;
   final int lang;
   final bool backlight, autoStart;
   final String hint, failure, denied;
@@ -34,13 +36,14 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
 
   final released = Expando<bool>();
   Future<void> release(CameraController c, {bool stop = false}) async {
-    if (released[c] == true) return;
+    final alreadyReleased = released[c] == true;
     released[c] = true;
     if (stop && c.value.isRecordingVideo) {
       try {
         await c.stopVideoRecording().timeout(CaptureAttempt.limit);
       } catch (_) {}
     }
+    if (alreadyReleased) return;
     try {
       await c.dispose().timeout(CaptureAttempt.limit);
     } catch (_) {
@@ -132,7 +135,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
       ev = minEv = maxEv = 0;
     });
     try {
-      await old?.dispose();
+      await old?.dispose().timeout(CaptureAttempt.limit);
       if (foreground) await initialize();
     } catch (e) {
       fail(e);
@@ -154,12 +157,14 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
       final back = devices.firstWhere(
         (d) => d.lensDirection == CameraLensDirection.back,
       );
-      final c = CameraController(
-        back,
-        ResolutionPreset.veryHigh,
-        enableAudio: false,
-        fps: fps,
-      );
+      final c =
+          widget.createController?.call(back, fps) ??
+          CameraController(
+            back,
+            ResolutionPreset.veryHigh,
+            enableAudio: false,
+            fps: fps,
+          );
       camera = c;
       await c.initialize();
       await permissionPause?.future;
@@ -193,7 +198,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
     camera = null;
     automatic = false;
     attempt.cancel();
-    if (c != null) unawaited(release(c, stop: true));
+    if (c != null && !attempt.starting) unawaited(release(c, stop: true));
     if (mounted)
       setState(() {
         error = e is CameraException && e.code.contains('AccessDenied')
@@ -222,9 +227,12 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
         return;
       }
       final started = await current.start(
-        bridge.invokeMethod<bool>('safe').then((v) => v == true),
+        bridge
+            .invokeMethod<bool>('safe')
+            .timeout(CaptureAttempt.limit)
+            .then((v) => v == true),
         () => valid(c),
-        () => c.startVideoRecording(),
+        () => c.startVideoRecording(enablePersistentRecording: false),
         () => release(c, stop: true),
       );
       if (!valid(c)) return;
@@ -284,7 +292,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
     timer?.cancel();
     final c = camera;
     camera = null;
-    if (c != null) unawaited(release(c, stop: true));
+    if (c != null && !attempt.starting) unawaited(release(c, stop: true));
     if (ModalRoute.of(context)?.isCurrent == true) {
       Navigator.pop(context);
     } else {
@@ -299,7 +307,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
     permissionPause?.complete();
     attempt.cancel();
     final c = camera;
-    if (c != null) unawaited(release(c, stop: true));
+    if (c != null && !attempt.starting) unawaited(release(c, stop: true));
     super.dispose();
   }
 
@@ -426,7 +434,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
 class CaptureAttempt {
   static const limit = Duration(seconds: 12);
   Future<void> cleanupDone = Future.value();
-  bool cancelled = false;
+  bool cancelled = false, starting = false;
   void cancel() => cancelled = true;
 
   Future<bool> start(
@@ -436,21 +444,48 @@ class CaptureAttempt {
     Future<void> Function() cleanup,
   ) async {
     if (!await safe || cancelled || !valid()) return false;
-    final pending = begin();
+    starting = true;
+    // The pending start owns cleanup until native recording state is known.
+    // A timeout only detaches the UI. Keep listening for late success.
+    final pending = Future<void>.sync(begin);
     try {
       await pending.timeout(limit);
     } on TimeoutException {
       cancel();
-      cleanupDone = pending
-          .timeout(limit)
-          .then((_) => cleanup(), onError: (Object _) => cleanup());
+      cleanupDone = _finishLate(pending, cleanup);
+      rethrow;
+    } catch (_) {
+      starting = false;
+      if (cancelled) await cleanup();
       rethrow;
     }
+    starting = false;
     if (cancelled || !valid()) {
       await cleanup();
       return false;
     }
     return true;
+  }
+
+  Future<void> _finishLate(
+    Future<void> pending,
+    Future<void> Function() cleanup,
+  ) async {
+    try {
+      // Bound resource retention if the platform channel never answers.
+      await pending.timeout(
+        const Duration(seconds: 18),
+        onTimeout: () {
+          // Even after forced teardown, retain a listener for a stale success.
+          unawaited(pending.then((_) => cleanup(), onError: (Object _) {}));
+        },
+      );
+    } catch (_) {
+      // A failed start also owns the controller.
+    } finally {
+      starting = false;
+      await cleanup();
+    }
   }
 
   Future<T> stop<T>(Future<T> pending, Future<void> Function() release) async {
