@@ -18,7 +18,20 @@ def measure(path, fps, width=1080, height=1920):
     _,count,ms=last.split()
     return dict(seconds=round(elapsed,4),jni_ms=round(float(ms),3),frames=int(count),hits=[int(h.split()[1]) for h in hits])
 
-if 'independent' in sys.argv:
+if 'five' in sys.argv:
+    # Last GOP starts at 25 s in the 30 s endurance clips.
+    samples=[]
+    for case in cases:
+        source=bench/'endurance'/(case+'.mp4')
+        clip=source.with_suffix('.short.mp4')
+        sp.run(['ffmpeg','-v','error','-y','-ss','25','-i',str(source),'-c','copy',str(clip)],check=True)
+    for i in range(100):
+        case=cases[i%len(cases)]
+        result=measure(bench/'endurance'/(case+'.short.mp4'),30,720,1280)
+        samples.append(dict(scene=case,**result))
+    (out/'five.json').write_text(json.dumps(samples,indent=2))
+    assert all(s['frames']==150 and len(s['hits'])==1 and abs(s['hits'][0]-131)<=3 and s['seconds']<3 for s in samples)
+elif 'independent' in sys.argv:
     trials=[]
     for batch in ('final-40000','final-140000'):
         for path in sorted((Path('runs')/batch).glob('*/input.mp4')):
