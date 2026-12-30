@@ -11,6 +11,11 @@ const deleteWarning =
 const deleteError =
     '刪除失敗，影片與標註都還在|Deletion failed. The video and annotations are still here.|削除に失敗しました。動画と注釈は残っています。|삭제에 실패했습니다. 동영상과 주석이 남아 있습니다.';
 
+const originalSaved =
+    '原片已保存，可從歷史紀錄重試。|Original saved. Retry from History.|元の動画は保存済みです。履歴から再試行できます。|원본이 저장되었습니다. 기록에서 다시 시도하세요.';
+
+// Only complete copies should appear in History. The partial file reserves
+// the same numeric ID as its final movie, even across concurrent imports.
 Future<File> reserveClip(Directory dir, DateTime now) async {
   final taken = <String>{};
   await for (final entry in dir.list(followLinks: false)) {
@@ -20,7 +25,13 @@ Future<File> reserveClip(Directory dir, DateTime now) async {
     if (taken.contains('$id')) continue;
     final movie = File('${dir.path}/$id.mp4.importing');
     try {
-      return await movie.create(exclusive: true);
+      await movie.create(exclusive: true);
+      // A concurrent writer may have published this ID since dir.list().
+      if (await File('${dir.path}/$id.mp4').exists()) {
+        await movie.delete();
+        continue;
+      }
+      return movie;
     } on PathExistsException {
       continue;
     }
