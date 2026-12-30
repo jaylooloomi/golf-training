@@ -6,7 +6,7 @@ import java.nio.channels.Channels;
 public class Century {
   public static void main(String[] args) throws Exception {
     System.load(new java.io.File(args[0]).getAbsolutePath());
-    int fps=Integer.parseInt(args[1]), width=1080, height=1920;
+    int fps=Integer.parseInt(args[1]), width=args.length>2?Integer.parseInt(args[2]):1080, height=args.length>3?Integer.parseInt(args[3]):1920;
     var channel=Channels.newChannel(System.in);
     var buffer=ByteBuffer.allocateDirect(width*height);
     var app=new MainActivity();

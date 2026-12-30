@@ -296,6 +296,10 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
 
   bool selecting = false;
   int? error;
+  bool longLimit = false;
+  String errorMessage() => error == 26 && longLimit
+      ? l('多桿影片最長 60 分鐘|Session limit: 60 minutes|複数ショットは最長60分|다중 샷은 최대 60분')
+      : t(error!);
   bool retained = false;
   Future<Directory> get clipDirectory async =>
       widget.library ??
@@ -429,6 +433,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
       retained = false;
     });
     VideoPlayerController? next;
+    longLimit = prefs.multi || saved != null;
     File? pending;
     bool wroteLabels = false;
     bool originalAvailable = saved != null && saved.existsSync();
@@ -459,13 +464,21 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
           // temporarily requiring twice the space of an hour-long recording.
           try {
             await File(picked.path).rename(file.path);
+            pending = null; // Never remove the only copy on a failed publish.
           } on FileSystemException {
             await picked.saveTo(file.path);
           }
         } else {
           await picked.saveTo(file.path);
         }
-        file = publishClip(file);
+        try {
+          file = publishClip(file);
+        } on FileSystemException {
+          if (pending == null && !File(picked.path).existsSync()) {
+            await file.rename(picked.path);
+          }
+          rethrow;
+        }
         originalAvailable = source == ImageSource.camera;
         pending = originalAvailable ? null : file;
       }
@@ -810,8 +823,8 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
                                 error == null
                                     ? t(8)
                                     : retained
-                                    ? '${error == 31 ? l(writeError) : t(error!)}\n${l(originalSaved)}'
-                                    : t(error!),
+                                    ? '${error == 31 ? l(writeError) : errorMessage()}\n${l(originalSaved)}'
+                                    : errorMessage(),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 18,
@@ -871,7 +884,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
                     busy && !selecting
                         ? t(4)
                         : v == null
-                        ? t(7)
+                        ? (prefs.continuous ? l(longHint) : t(7))
                         : '${t(label)}  ·  ${points.isEmpty ? t(5) : "${points.length} ${t(6)}"}',
                   ),
                 ),

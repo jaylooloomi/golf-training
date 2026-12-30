@@ -196,6 +196,7 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
   }
 
   void fail(Object e) {
+    stopping = false;
     timer?.cancel();
     final c = camera;
     camera = null;
@@ -211,22 +212,30 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
       });
   }
 
-  Future<void> toggle({bool repeat = false}) async {
+  bool stopping = false;
+  Future<void> toggle({bool background = false, bool repeat = false}) async {
     final c = camera;
-    if (c == null || working || !valid(c)) return;
+    if (c == null || working || (!background && !valid(c))) return;
     final current = attempt;
     setState(() => working = true);
     try {
       if (c.value.isRecordingVideo) {
         timer?.cancel();
+        stopping = true;
         final movie = await current.stop(c.stopVideoRecording(), () async {
           if (camera == c) {
             camera = null;
             await release(c);
           }
         });
-        if (valid(c))
+        if (valid(c) ||
+            (widget.continuous &&
+                mounted &&
+                identical(c, camera) &&
+                !current.cancelled)) {
+          leaving = true;
           Navigator.pop(context, (path: movie.path, repeat: repeat));
+        }
         return;
       }
       final started = await current.start(
@@ -310,6 +319,11 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
     permissionPause?.complete();
     permissionPause = null;
     if (state == AppLifecycleState.resumed || !mounted || leaving) return;
+    if (widget.continuous &&
+        (stopping || (!working && camera?.value.isRecordingVideo == true))) {
+      if (!stopping) unawaited(toggle(background: true));
+      return;
+    }
     leaving = true;
     automatic = false;
 
@@ -341,118 +355,128 @@ class _CaptureState extends State<Capture> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final c = camera;
     final recording = c?.value.isRecordingVideo == true;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Row(
-              children: [
-                const BackButton(),
-                Expanded(child: Text(widget.hint, textAlign: TextAlign.center)),
-                const SizedBox(width: 32),
-              ],
-            ),
-            Expanded(
-              child: Center(
-                child: error != null
-                    ? Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(error!, textAlign: TextAlign.center),
-                      )
-                    : c == null || !c.value.isInitialized
-                    ? const CircularProgressIndicator()
-                    : Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          CameraPreview(c),
-                          Positioned.fill(
-                            child: Align(
-                              alignment: const Alignment(0, .46),
-                              child: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: const Color(0xffcbfa76),
-                                    width: 2,
+    return PopScope(
+      canPop: !widget.continuous || !recording,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !working) unawaited(toggle());
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  const BackButton(),
+                  Expanded(
+                    child: Text(widget.hint, textAlign: TextAlign.center),
+                  ),
+                  const SizedBox(width: 32),
+                ],
+              ),
+              Expanded(
+                child: Center(
+                  child: error != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(error!, textAlign: TextAlign.center),
+                        )
+                      : c == null || !c.value.isInitialized
+                      ? const CircularProgressIndicator()
+                      : Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            CameraPreview(c),
+                            Positioned.fill(
+                              child: Align(
+                                alignment: const Alignment(0, .46),
+                                child: Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: const Color(0xffcbfa76),
+                                      width: 2,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-            if (error == null && c != null && c.value.isInitialized)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  PopupMenuButton<int>(
-                    enabled: !recording && !working && !adjusting,
-                    onSelected: changeRate,
-                    itemBuilder: (_) => [
-                      for (final r in [0, ...rates])
-                        PopupMenuItem(
-                          value: r,
-                          child: Text(r == 0 ? 'Auto' : '$r fps'),
+                          ],
                         ),
-                    ],
-                    child: SizedBox(
-                      width: 66,
-                      height: 48,
-                      child: Center(
-                        child: Text(fps == null ? 'Auto' : '$fps fps'),
+                ),
+              ),
+              if (error == null && c != null && c.value.isInitialized)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    PopupMenuButton<int>(
+                      enabled: !recording && !working && !adjusting,
+                      onSelected: changeRate,
+                      itemBuilder: (_) => [
+                        for (final r in [0, ...rates])
+                          PopupMenuItem(
+                            value: r,
+                            child: Text(r == 0 ? 'Auto' : '$r fps'),
+                          ),
+                      ],
+                      child: SizedBox(
+                        width: 66,
+                        height: 48,
+                        child: Center(
+                          child: Text(fps == null ? 'Auto' : '$fps fps'),
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: working || adjusting ? null : lock,
-                    icon: Icon(locked ? Icons.lock : Icons.center_focus_strong),
-                  ),
-                  IconButton(
-                    onPressed: locked || working || ev <= minEv
-                        ? null
-                        : () => exposure(ev - .5),
-                    icon: const Icon(Icons.remove),
-                  ),
-                  Text('${ev.toStringAsFixed(1)} EV'),
-                  IconButton(
-                    onPressed: locked || working || ev >= maxEv
-                        ? null
-                        : () => exposure(ev + .5),
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
-              ),
-            Text(
-              '${(elapsed ~/ 60).toString().padLeft(2, "0")}:${(elapsed % 60).toString().padLeft(2, "0")} / ${widget.continuous ? "59:58" : "00:58"}',
-            ),
-            SizedBox(
-              height: 100,
-              child: Center(
-                child: working
-                    ? const CircularProgressIndicator()
-                    : IconButton.filled(
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: Colors.red,
-                        ),
-                        iconSize: 52,
-                        onPressed: error == null ? toggle : retry,
-                        icon: Icon(
-                          error != null
-                              ? Icons.refresh
-                              : recording
-                              ? Icons.stop
-                              : Icons.fiber_manual_record,
-                        ),
+                    IconButton(
+                      onPressed: working || adjusting ? null : lock,
+                      icon: Icon(
+                        locked ? Icons.lock : Icons.center_focus_strong,
                       ),
+                    ),
+                    IconButton(
+                      onPressed: locked || working || ev <= minEv
+                          ? null
+                          : () => exposure(ev - .5),
+                      icon: const Icon(Icons.remove),
+                    ),
+                    Text('${ev.toStringAsFixed(1)} EV'),
+                    IconButton(
+                      onPressed: locked || working || ev >= maxEv
+                          ? null
+                          : () => exposure(ev + .5),
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+              Text(
+                '${(elapsed ~/ 60).toString().padLeft(2, "0")}:${(elapsed % 60).toString().padLeft(2, "0")} / ${widget.continuous ? "59:58" : "00:58"}',
               ),
-            ),
-          ],
+              SizedBox(
+                height: 100,
+                child: Center(
+                  child: working
+                      ? const CircularProgressIndicator()
+                      : IconButton.filled(
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: Colors.red,
+                          ),
+                          iconSize: 52,
+                          onPressed: error == null ? toggle : retry,
+                          icon: Icon(
+                            error != null
+                                ? Icons.refresh
+                                : recording
+                                ? Icons.stop
+                                : Icons.fiber_manual_record,
+                          ),
+                        ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

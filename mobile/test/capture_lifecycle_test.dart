@@ -70,8 +70,11 @@ class SlowCamera extends CameraController {
 Future<void> openCamera(
   WidgetTester tester,
   SlowCamera camera,
-  Future<bool> Function() safety,
-) async {
+  Future<bool> Function() safety, {
+  bool continuous = false,
+  void Function(Object?)? returned,
+  int language = 0,
+}) async {
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -87,7 +90,8 @@ Future<void> openCamera(
             MaterialPageRoute(
               builder: (_) => Capture(
                 hint: 'hint',
-                lang: 0,
+                lang: language,
+                continuous: continuous,
                 backlight: false,
                 autoStart: true,
                 failure: 'failed',
@@ -96,7 +100,7 @@ Future<void> openCamera(
                 createController: (_, _) => camera,
               ),
             ),
-          ),
+          ).then((result) => returned?.call(result)),
           child: const Text('open'),
         ),
       ),
@@ -109,6 +113,64 @@ Future<void> openCamera(
 }
 
 void main() {
+  testWidgets('background returns long clip once', (tester) async {
+    final camera = SlowCamera();
+    final results = <Object?>[];
+    await openCamera(
+      tester,
+      camera,
+      () async => true,
+      continuous: true,
+      returned: results.add,
+    );
+    camera.pending.complete();
+    await tester.pump();
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.paused,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(results, [(path: 'unused', repeat: false)]);
+    expect(camera.events, ['start', 'stop', 'dispose']);
+  });
+  for (int language = 0; language < 4; language++) {
+    testWidgets(
+      'long mode stays in one recording across 100 intervals - $language',
+      (tester) async {
+        final camera = SlowCamera();
+        await openCamera(
+          tester,
+          camera,
+          () async => true,
+          continuous: true,
+          language: language,
+        );
+        camera.pending.complete();
+        await tester.pump();
+        for (var i = 1; i <= 100; i++) {
+          await tester.pump(const Duration(seconds: 30));
+          expect(camera.events, ['start']);
+          expect(camera.value.isRecordingVideo, isTrue);
+        }
+        expect(find.text('50:00 / 59:58'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.stop));
+        await tester.pumpAndSettle();
+        expect(camera.events, ['start', 'stop', 'dispose']);
+      },
+    );
+  }
+  testWidgets('ordinary mode retains 58 second cutoff', (tester) async {
+    final camera = SlowCamera();
+    await openCamera(tester, camera, () async => true);
+    camera.pending.complete();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 58));
+    await tester.pumpAndSettle();
+    expect(camera.events, ['start', 'stop', 'dispose']);
+  });
   testWidgets('periodic safety check stops after 12 seconds without overlap', (
     tester,
   ) async {
