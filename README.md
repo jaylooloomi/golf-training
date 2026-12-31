@@ -1,9 +1,22 @@
 # 球道筆記 · Golf Training
 
-[0.4 百桿長錄與分析時間驗收](reports/century.md) · [練習場操作說明](mobile/FIELD.md)
-[Android 練習版、固定簽章與首次切換備份](mobile/README.md) · [下載建置產物](https://github.com/jaylooloomi/golf-training/actions/workflows/android.yml)
+把手機固定在球後方，錄下擊球過程。球道筆記會從影片追蹤白球離開球座後的路線，讓你逐桿回放。專案包含 Android 與 iOS 測試版、合成練習場、逐格評分工具和六個互動範例。
 
-一支固定在球後方的 iPhone，從影片追蹤白球離開球座後的路線。專案包含 iOS 測試版、可重播的合成練習場、逐格評分工具和六個互動範例。
+[Android 建置與安裝](mobile/README.md) · [下載建置產物](https://github.com/jaylooloomi/golf-training/actions/workflows/android.yml) · [練習場操作說明](mobile/FIELD.md)
+
+## Android 0.4 · 百桿長錄
+
+| 首頁 · 今日進度 | 練習 · 百桿長錄 | 統計 · 球路分布 |
+| :---: | :---: | :---: |
+| ![首頁顯示今日已偵測 100 桿](reports/android-04/today.png) | ![練習頁已開啟多桿模式和百桿長錄](reports/android-04/practice.png) | ![統計頁顯示球路水平位移分布及匯出 CSV 按鈕](reports/android-04/stats.png) |
+
+點右上角的四格圖示，進入「練習」並開啟「百桿長錄」。錄影時保持 App 在前景，打完按停止，等整段影片分析完成後即可逐桿回放。
+
+> 截圖來自 Flutter 測試環境，使用 100 桿沙盒範例資料。統計圖呈現白球在畫面中的水平位移，無法據此判定實際落點。
+
+Android 11 模擬器測試中，30 次單桿短片分析最慢 2.061 秒。180 秒的連續影片辨識出 100 桿，整段分析耗時 31.07 秒。[查看測試條件與完整結果](reports/century.md)
+
+## 沙盒與驗收
 
 **目前進度**　沙盒 1,000 段批次測試及最後 30 段獨立驗收均通過。第 28 段起飛時漏追一格。真實球場與彈道儀對照測試尚未完成。[驗收報告](reports/README.md) · [開發計畫](plan.md) · [iPhone 建置](ios/README.md)
 
