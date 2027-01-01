@@ -1,5 +1,7 @@
 # Fairway Lab · Android 練習版
 
+[直接下載 Fairway 0.4 Lab 練習場 APK](https://github.com/jaylooloomi/golf-training/releases/download/v0.4.0-field.6/Fairway-0.4.0-field.apk)。此獨立測試版使用測試簽章與 `com.jaylooloomi.fairway.century` 套件名稱，版本碼為 6。以下固定簽章流程用於正式套件 `com.jaylooloomi.fairway`。
+
 適用 Android 7.0 以上，建議使用近期的 64 位元手機。雲端只有 `Fairway-Android` 是經固定憑證核對的新版成品。`Fairway-Test-UNSIGNED` 是未簽章測試檔，不能用來更新。舊工作即使成品同名，也可能使用臨時憑證。
 
 ## 第一次切換與保留資料
