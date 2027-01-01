@@ -1,5 +1,8 @@
 import 'dart:io';
-import 'capture.dart';
+import 'dart:math';
+import 'dart:convert';
+import 'dart:async';
+import 'package:camera/camera.dart' hide XFile;
 import 'package:file_selector/file_selector.dart' as files;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,9 +11,17 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
+part 'field.dart';
+part 'clip_store.dart';
+part 'pair_review.dart';
+part 'capture.dart';
+part 'dashboard.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  final settings = FieldSettings();
+  await settings.restore();
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -22,7 +33,7 @@ void main() async {
         ),
         scaffoldBackgroundColor: const Color(0xff081e1a),
       ),
-      home: const Practice(),
+      home: Practice(settings: settings),
     ),
   );
 }
@@ -189,26 +200,135 @@ int clipError(Object issue) {
 }
 
 class Practice extends StatefulWidget {
-  const Practice({super.key});
+  final FieldSettings? settings;
+  final Directory? library;
+  final VideoPlayerController Function(File)? createPlayer;
+  final DateTime Function() clock;
+  final Future<XFile?> Function(ImageSource)? selectClip;
+  final Future<String> Function(File)? readLabels;
+  const Practice({
+    super.key,
+    this.settings,
+    this.library,
+    this.createPlayer,
+    this.clock = DateTime.now,
+    this.selectClip,
+    this.readLabels,
+  });
   @override
   State<Practice> createState() => _PracticeState();
 }
 
-class _PracticeState extends State<Practice> {
-  int lang = 0, music = 0, label = 21;
+class _PracticeState extends State<Practice> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed && running) stopSession();
+  }
+
+  Future<void> savePreferences() async {
+    try {
+      await prefs.write();
+    } catch (_) {
+      if (mounted) notice(l(writeError));
+    }
+  }
+
+  late final FieldSettings prefs = widget.settings ?? FieldSettings();
+  int get lang => prefs.lang;
+  int music = 0, label = 21;
+  Meta info = {};
+  List<List<Sample>> groups = [];
+  File? active;
+  Map<int, Offset> joints = {};
+  int poseTime = -1, selected = 0;
+  int? endUs;
+  void update(VoidCallback change) => setState(change);
   String t(int i) => strings[lang][i];
   final player = AudioPlayer();
   final ambient = AudioPlayer();
   VideoPlayerController? video;
   List<Sample> points = [];
   bool busy = false;
+  bool rearming = false;
+  int sessionCount = 0;
+  bool running = false;
+  Timer? restart;
+  void stopSession() {
+    restart?.cancel();
+    if (mounted)
+      setState(() {
+        running = false;
+        rearming = false;
+      });
+  }
+
+  Future<void> record() async {
+    if (running) {
+      stopSession();
+      return;
+    }
+    sessionCount = 0;
+    running = prefs.loop;
+    prefs.loop = false;
+    await load(source: ImageSource.camera);
+  }
+
+  void schedule() {
+    restart = Timer(const Duration(seconds: 5), () {
+      if (!mounted ||
+          !running ||
+          busy ||
+          ModalRoute.of(context)?.isCurrent != true ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        stopSession();
+        return;
+      }
+      rearming = true;
+      load(source: ImageSource.camera);
+    });
+  }
+
   bool selecting = false;
   int? error;
-  Future<Directory> get folder async => Directory(
-    '${(await getApplicationDocumentsDirectory()).path}/shots',
-  ).create(recursive: true);
+  bool longLimit = false;
+  String errorMessage() => error == 26 && longLimit
+      ? l('多桿影片最長 60 分鐘|Session limit: 60 minutes|複数ショットは最長60分|다중 샷은 최대 60분')
+      : t(error!);
+  bool retained = false;
+  Future<Directory> get clipDirectory async =>
+      widget.library ??
+      await Directory(
+        '${(await getApplicationDocumentsDirectory()).path}/shots',
+      ).create(recursive: true);
+  Future<Directory> get folder async {
+    final dir = await clipDirectory;
+    await for (final f in dir.list(followLinks: false)) {
+      if (f is File &&
+          RegExp(
+            r'^\d+\.mp4\.json\.deleting$',
+          ).hasMatch(f.uri.pathSegments.last)) {
+        try {
+          recoverDeletion(
+            File(f.path.substring(0, f.path.length - '.json.deleting'.length)),
+          );
+        } on FileSystemException {
+          if (mounted) notice(l(readError));
+        }
+      }
+    }
+    return dir;
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    restart?.cancel();
     video?.dispose();
     player.dispose();
     ambient.dispose();
@@ -256,13 +376,23 @@ class _PracticeState extends State<Practice> {
 
   Future<XFile?> pick(ImageSource source) async {
     if (source == ImageSource.camera) {
-      final path = await Navigator.push<String>(
+      final movie = await Navigator.push<({String path, bool repeat})>(
         context,
         MaterialPageRoute(
-          builder: (_) => Capture(hint: t(8), failure: t(29), denied: t(30)),
+          builder: (_) => Capture(
+            lang: lang,
+            backlight: prefs.scene == 1,
+            autoStart: rearming,
+            continuous: prefs.continuous,
+            hint: prefs.continuous ? '${l(longLabel)} · ${t(8)}' : t(8),
+            failure: t(29),
+            denied: t(30),
+          ),
         ),
       );
-      return path == null ? null : XFile(path);
+      if (movie == null) return null;
+      if (!movie.repeat) stopSession();
+      return XFile(movie.path);
     }
     final useFiles = await showModalBottomSheet<bool>(
       context: context,
@@ -295,13 +425,18 @@ class _PracticeState extends State<Practice> {
 
   Future<void> load({int? demo, File? saved, ImageSource? source}) async {
     if (busy) return;
+    if (source != ImageSource.camera) stopSession();
     setState(() {
       busy = true;
       selecting = source != null;
       error = null;
+      retained = false;
     });
     VideoPlayerController? next;
+    longLimit = prefs.multi || saved != null;
     File? pending;
+    bool wroteLabels = false;
+    bool originalAvailable = saved != null && saved.existsSync();
     try {
       await video?.pause();
       File file;
@@ -315,26 +450,87 @@ class _PracticeState extends State<Practice> {
       } else if (saved != null) {
         file = saved;
       } else {
-        final picked = await pick(source!);
+        final picked = await (widget.selectClip ?? pick)(source!);
         if (!mounted) return;
         setState(() => selecting = false);
-        if (picked == null) return;
-        file = File(
-          '${(await folder).path}/${DateTime.now().millisecondsSinceEpoch}.mp4',
-        );
+        if (picked == null) {
+          stopSession();
+          return;
+        }
+        file = await reserveClip(await clipDirectory, widget.clock());
         pending = file;
-        await picked.saveTo(file.path);
+        if (source == ImageSource.camera && prefs.continuous) {
+          // CameraX writes to app cache. Move within the volume without
+          // temporarily requiring twice the space of an hour-long recording.
+          try {
+            await File(picked.path).rename(file.path);
+            pending = null; // Never remove the only copy on a failed publish.
+          } on FileSystemException {
+            await picked.saveTo(file.path);
+          }
+        } else {
+          await picked.saveTo(file.path);
+        }
+        try {
+          file = publishClip(file);
+        } on FileSystemException {
+          if (pending == null && !File(picked.path).existsSync()) {
+            await file.rename(picked.path);
+          }
+          rethrow;
+        }
+        originalAvailable = source == ImageSource.camera;
+        pending = originalAvailable ? null : file;
       }
-      final rows = await const MethodChannel(
-        'fairway/track',
-      ).invokeListMethod('analyze', file.path);
-      final samples = parse(rows!);
+      Meta? previous;
+      if (saved != null) {
+        try {
+          previous = await loadMeasurement(
+            file,
+            () => notice(l(badMetadata)),
+            reader: widget.readLabels,
+          );
+        } on FileSystemException {
+          if (mounted) notice(l(readError));
+          return;
+        }
+      }
+      final watch = Stopwatch()..start();
+      final result = (await bridge.invokeMapMethod<String, dynamic>(
+        prefs.multi || saved != null ? 'session' : 'analyze',
+        file.path,
+      ))!;
+      watch.stop();
+      final shots = splitShots(result.remove('rows') as List);
+      final samples = shots.isEmpty ? <Sample>[] : shots.first;
+      final analysis = <String, dynamic>{
+        'club': clubs[prefs.club],
+        'scene': prefs.scene,
+        'source': source?.name ?? 'old',
+        ...result,
+        'hits': shots.length,
+        'ms': watch.elapsedMilliseconds,
+        'dxPct': shots.map(dx).toList(),
+        'launchUs': shots.map((shot) => shot.first.us).toList(),
+      };
+      var summary = measurement(previous, analysis, history: saved != null);
+      if (demo == null) {
+        summary['id'] = int.parse(file.uri.pathSegments.last.split('.').first);
+        if (previous == null) {
+          await persist(file, summary, requireMovie: true);
+        } else {
+          summary = await updateMetadata(file, previous, {'replay': analysis});
+        }
+        wroteLabels = true;
+      }
       await video?.dispose();
       video = null;
-      next = VideoPlayerController.file(
-        file,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
+      next =
+          widget.createPlayer?.call(file) ??
+          VideoPlayerController.file(
+            file,
+            videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+          );
       await next.initialize();
       await next.setVolume(0);
       await next.setPlaybackSpeed(.25);
@@ -342,18 +538,50 @@ class _PracticeState extends State<Practice> {
         Duration(
           microseconds: samples.isEmpty
               ? 0
-              : (samples.first.us - 200000).clamp(0, 60000000).toInt(),
+              : (samples.first.us - 200000)
+                    .clamp(0, next.value.duration.inMicroseconds)
+                    .toInt(),
         ),
       );
       if (!mounted) return;
       video = next;
       next = null;
       pending = null;
+      active = file;
+      info = summary;
+      groups = shots;
+      selected = 0;
+      joints = {};
+      endUs = null;
+      video!.addListener(stopAtEnd);
+      if (shots.length > 1)
+        endUs = window(
+          samples.first.us,
+          video!.value.duration.inMicroseconds,
+        ).end;
       points = samples;
       label = demo == null ? 21 : 9 + demo;
       await video!.play();
+      if (running && source == ImageSource.camera) {
+        sessionCount += groups.length;
+        schedule();
+      }
+      if (prefs.voice && demo == null) {
+        try {
+          await bridge.invokeMethod('speak', {
+            'lang': languageTags[lang],
+            'text': shots.isEmpty ? t(5) : '${l(shotLabel)} ${shots.length}',
+          });
+        } catch (_) {}
+      }
     } catch (issue) {
+      stopSession();
       error = clipError(issue);
+      retained = originalAvailable;
+      active = null;
+      info = {};
+      groups = [];
+      joints = {};
       final old = video;
       video = null;
       points = [];
@@ -361,11 +589,20 @@ class _PracticeState extends State<Practice> {
     } finally {
       if (mounted) setState(() => busy = false);
       await next?.dispose();
-      if (pending != null && await pending.exists()) await pending.delete();
+      if (pending != null) {
+        if (await pending.exists()) {
+          if (wroteLabels) {
+            await deleteClip(pending);
+          } else {
+            await pending.delete();
+          }
+        }
+      }
     }
   }
 
   Future<void> history() async {
+    stopSession();
     final files =
         (await (await folder)
               .list()
@@ -398,6 +635,7 @@ class _PracticeState extends State<Practice> {
                             context: ctx,
                             builder: (d) => AlertDialog(
                               title: Text(date),
+                              content: Text(l(deleteWarning)),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(d),
@@ -411,11 +649,30 @@ class _PracticeState extends State<Practice> {
                             ),
                           );
                           if (ok == true) {
-                            if (video?.dataSource == f.uri.toString()) {
-                              await video?.dispose();
-                              if (mounted) setState(() => video = null);
+                            try {
+                              await deleteClip(f);
+                            } on FileSystemException {
+                              if (ctx.mounted)
+                                await showDialog<void>(
+                                  context: ctx,
+                                  builder: (_) => AlertDialog(
+                                    content: Text(l(deleteError)),
+                                  ),
+                                );
+                              return;
                             }
-                            await f.delete();
+                            if (active?.path == f.path) {
+                              final previous = video;
+                              if (mounted)
+                                setState(() {
+                                  video = null;
+                                  active = null;
+                                  points = [];
+                                  groups = [];
+                                  info = {};
+                                });
+                              await previous?.dispose();
+                            }
                             if (ctx.mounted) refresh(() => files.remove(f));
                           }
                         },
@@ -468,6 +725,11 @@ class _PracticeState extends State<Practice> {
                       ),
                     ),
                   ),
+                  IconButton(
+                    icon: const Icon(Icons.dashboard_outlined),
+                    tooltip: l(home),
+                    onPressed: busy ? null : () => openLab(),
+                  ),
                   PopupMenuButton<int>(
                     icon: Icon(
                       music == 0 ? Icons.volume_off_outlined : Icons.music_note,
@@ -489,7 +751,10 @@ class _PracticeState extends State<Practice> {
                     ],
                   ),
                   PopupMenuButton<int>(
-                    onSelected: (n) => setState(() => lang = n),
+                    onSelected: (n) {
+                      setState(() => prefs.lang = n);
+                      if (widget.settings != null) savePreferences();
+                    },
                     initialValue: lang,
                     itemBuilder: (_) => [
                       for (int i = 0; i < 4; i++)
@@ -525,6 +790,17 @@ class _PracticeState extends State<Practice> {
                                 fit: StackFit.expand,
                                 children: [
                                   VideoPlayer(v),
+                                  if (joints.isNotEmpty)
+                                    ValueListenableBuilder(
+                                      valueListenable: v,
+                                      builder: (_, value, child) =>
+                                          value.position.inMicroseconds ==
+                                              poseTime
+                                          ? CustomPaint(
+                                              painter: Skeleton(joints),
+                                            )
+                                          : const SizedBox(),
+                                    ),
                                   ValueListenableBuilder(
                                     valueListenable: v,
                                     builder: (_, value, child) => CustomPaint(
@@ -544,13 +820,50 @@ class _PracticeState extends State<Practice> {
                             child: Padding(
                               padding: const EdgeInsets.all(32),
                               child: Text(
-                                error == null ? t(8) : t(error!),
+                                error == null
+                                    ? t(8)
+                                    : retained
+                                    ? '${error == 31 ? l(writeError) : errorMessage()}\n${l(originalSaved)}'
+                                    : errorMessage(),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 18,
                                   height: 1.6,
                                 ),
                               ),
+                            ),
+                          ),
+                        if (v != null && !busy)
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: IconButton.filledTonal(
+                              tooltip: l(analyzeTitle),
+                              onPressed: () => openLab(initial: 2),
+                              icon: const Icon(Icons.insights),
+                            ),
+                          ),
+                        if (groups.length > 1 && !busy)
+                          Positioned(
+                            top: 8,
+                            left: 8,
+                            child: FilledButton.tonal(
+                              onPressed: () =>
+                                  replay((selected + 1) % groups.length),
+                              child: Text(
+                                '#${selected + 1} / ${groups.length}   ›',
+                              ),
+                            ),
+                          ),
+                        if (running && !busy)
+                          Positioned(
+                            bottom: 8,
+                            left: 12,
+                            right: 12,
+                            child: FilledButton.icon(
+                              icon: const Icon(Icons.stop_circle),
+                              label: Text('${l(stopLabel)} · $sessionCount'),
+                              onPressed: stopSession,
                             ),
                           ),
                         if (busy && !selecting)
@@ -571,7 +884,7 @@ class _PracticeState extends State<Practice> {
                     busy && !selecting
                         ? t(4)
                         : v == null
-                        ? t(7)
+                        ? (prefs.continuous ? l(longHint) : t(7))
                         : '${t(label)}  ·  ${points.isEmpty ? t(5) : "${points.length} ${t(6)}"}',
                   ),
                 ),
@@ -594,6 +907,10 @@ class _PracticeState extends State<Practice> {
                                       if (value.isPlaying) {
                                         await v.pause();
                                       } else {
+                                        if (groups.length > 1) {
+                                          await replay(selected);
+                                          return;
+                                        }
                                         if (value.isCompleted)
                                           await v.seekTo(Duration.zero);
                                         await v.play();
@@ -630,8 +947,8 @@ class _PracticeState extends State<Practice> {
                 children: [
                   action(
                     0,
-                    Icons.videocam_outlined,
-                    () => load(source: ImageSource.camera),
+                    running ? Icons.stop_circle : Icons.videocam_outlined,
+                    record,
                   ),
                   action(
                     1,

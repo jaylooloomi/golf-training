@@ -25,10 +25,37 @@ struct GTTracker {
     Phase phase = Phase::Find;
     double last = -1, since = -1, absent = -1, start = -1, seen = -1;
     Spot origin, ball;
+    Byte edges[256]{};
+    double noise=0;
+    bool haveEdges=false;
+
+    // Require a simultaneous change at both edges, relative to recent
+    // frame noise. A club crossing one side must not suppress a shot.
+    bool cut(const Byte* data,int stride) {
+        double delta[2]{};
+        for(int side=0;side<2;++side) for(int row=0;row<16;++row) {
+            int y=(row*2+1)*height/32;
+            int x=side?width-width/6:0;
+            if(fill) fill(context,x,y,x+width/6,y+1);
+            for(int col=0;col<8;++col) {
+                auto& prev=edges[side*128+row*8+col];
+                Byte value=data[y*stride+x+col*width/48];
+                delta[side]+=std::min(12,std::abs(prev-value))/128.;
+                prev=value;
+            }
+        }
+        double change=std::min(delta[0],delta[1]);
+        bool reset=haveEdges && change>std::max(1.45,noise*2.4);
+        noise=haveEdges ? .85*noise+.15*change : 0;
+        haveEdges=true;
+        return reset;
+    }
     double vx = 0, vy = 0;
     std::vector<Byte> background, mask;
     std::vector<int> work;
     std::vector<Spot> spots;
+    GTFill fill = nullptr;
+    void* context = nullptr;
 
     GTTracker(int w, int h) : width(w), height(h), scale(w/540.0),
         background(w*h), mask(w*h) {}
@@ -41,6 +68,7 @@ struct GTTracker {
         l = std::max(0,l); t = std::max(0,t);
         r = std::min(width,r); b = std::min(height,b);
         if (l>=r || t>=b) return;
+        if (fill) fill(context,l,t,r,b);
         for (int y=t; y<b; ++y) {
             const Byte* src = image+y*stride;
             Byte* row = mask.data()+y*width;
@@ -105,11 +133,13 @@ struct GTTracker {
         if (!candidate.area) { since=-1; return; }
         if (since<0 || dist(candidate,origin)>2*scale) {
             since=time;
+            if (fill) fill(context,0,0,width,height);
             for (int y=0;y<height;++y)
                 std::memcpy(background.data()+y*width,data+y*stride,width);
         }
         origin=candidate;
         if (time-since<.06) return;
+        if (fill) fill(context,0,0,width,height);
         // The club can cross the sky while addressing. A single reference
         // frame leaves a bright ghost as it moves away. Combine two instants.
         for (int y=0;y<height;++y) {
@@ -118,11 +148,14 @@ struct GTTracker {
             for(int x=0;x<width;++x) dst[x]=std::max(dst[x],src[x]);
         }
         phase=Phase::Ready;
+        haveEdges=false;
         absent=-1;
     }
 
     bool occupied(const Byte* data, int stride) const {
         int r=std::max(1,origin.w/5);
+        if (fill) fill(context,int(origin.x)-r,int(origin.y)-r,
+                       int(origin.x)+r+1,int(origin.y)+r+1);
         int count=0;
         for(int y=int(origin.y)-r;y<=int(origin.y)+r;++y)
             for(int x=int(origin.x)-r;x<=int(origin.x)+r;++x)
@@ -133,8 +166,14 @@ struct GTTracker {
     int observe(const Byte* data,int stride,double time) {
         bool launch=phase==Phase::Ready;
         if (launch) {
+            bool changed=cut(data,stride);
             if (occupied(data,stride)) { absent=-1; return 0; }
-            if (absent<0) absent=time;
+            if (absent<0) {
+                if (changed && time-since>1.) {
+                    phase=Phase::Find; since=-1; return 0;
+                }
+                absent=time;
+            }
             if (time-absent>.16) { phase=Phase::Find; since=-1; return 0; }
         } else if (time-seen>.115 || time-start>1.5) {
             phase=Phase::Pause; since=time; return 0;
@@ -217,4 +256,15 @@ extern "C" int gt_step(GTTracker* t,const Byte* data,int stride,double time,floa
         return 0;
     }
     return result;
+}
+
+extern "C" int gt_step_lazy(GTTracker* t,Byte* data,int stride,double time,
+                             float* x,float* y,GTFill fill,void* context) {
+    if (!t || !fill) return 0;
+    t->fill=fill;
+    t->context=context;
+    int status=gt_step(t,data,stride,time,x,y);
+    t->fill=nullptr;
+    t->context=nullptr;
+    return status;
 }
