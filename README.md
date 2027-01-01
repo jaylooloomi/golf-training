@@ -1,5 +1,9 @@
 # 球道筆記 · Golf Training
 
+**[下載 Android APK · Fairway 0.4.0 練習場測試版](https://github.com/jaylooloomi/golf-training/releases/download/v0.4.0-field.6/Fairway-0.4.0-field.apk)**　[版本說明](https://github.com/jaylooloomi/golf-training/releases/tag/v0.4.0-field.6) · [SHA-256](https://github.com/jaylooloomi/golf-training/releases/download/v0.4.0-field.6/Fairway-0.4.0-field.apk.sha256) · [MIT 授權](LICENSE)
+
+適用 Android 7.0 以上。用手機下載後開啟 APK，依系統提示允許本次安裝。開啟 **Fairway 0.4 Lab**，先在「沙盒」試播範例，再到「練習」開啟百桿長錄。
+
 把手機固定在球後方，錄下擊球過程。球道筆記會從影片追蹤白球離開球座後的路線，讓你逐桿回放。專案包含 Android 與 iOS 測試版、合成練習場、逐格評分工具和六個互動範例。
 
 [Android 建置與安裝](mobile/README.md) · [Android 建置紀錄](https://github.com/jaylooloomi/golf-training/actions/workflows/android.yml) · [練習場操作說明](mobile/FIELD.md)
@@ -22,7 +26,7 @@
 
 Android 11 模擬器測試中，30 次單桿短片分析最慢 2.061 秒。180 秒的連續影片辨識出 100 桿，整段分析耗時 31.07 秒。[查看測試條件與完整結果](reports/century.md)
 
-安裝前請先閱讀[簽章與資料備份說明](mobile/README.md)。請選用經固定憑證驗證的 `Fairway-Android`，勿用 `Fairway-Test-UNSIGNED` 更新舊版。
+**已有舊版？** 頁首 APK 使用測試簽章，套件為 `com.jaylooloomi.fairway.century`，與正式套件分開儲存資料。若系統提示簽章不相容，請保留舊版並先閱讀[備份指南](mobile/README.md)。
 
 ## 沙盒與驗收
 
@@ -96,3 +100,9 @@ make check-swift
 ## TestFlight
 
 [Apple 開發者帳號、簽署與內部測試逐步指南](TESTFLIGHT.md)
+
+## 開源授權
+
+球道筆記的原創程式碼與隨附文件採用 [MIT License](LICENSE)。你可以自行使用、修改、散布及商用。發行副本或包含本軟體實質部分的作品時，請保留版權聲明與 MIT 授權全文。軟體按現狀提供，不附保證。
+
+第三方套件、SDK、字型及其他第三方素材各自適用原授權。重新發布 APK 或移植功能前，請一併確認相依元件的授權條件。
