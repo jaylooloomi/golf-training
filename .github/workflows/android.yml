@@ -33,66 +33,10 @@ jobs:
           (( code <= 2100000000 ))
           flutter build apk --release --build-number="$code"
           mv build/app/outputs/flutter-apk/app-release.apk fairway-test-unsigned.apk
-          echo "Test only: unsigned APK, versionCode $code. Only Fairway-Android is signed." >> "$GITHUB_STEP_SUMMARY"
+          echo "Test only: unsigned APK, versionCode $code." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Fairway-Test-UNSIGNED
           path: mobile/fairway-test-unsigned.apk
           if-no-files-found: error
           retention-days: 1
-
-  sign:
-    needs: apk
-    if: >-
-      github.repository == 'jaylooloomi/golf-training' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/field-lab-03') &&
-      vars.ANDROID_SIGNING_ENABLED == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: android-release
-      deployment: false
-    steps:
-      # No source checkout, Gradle, build scripts or shared caches in this job.
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: Fairway-Test-UNSIGNED
-      - name: Sign and verify pinned certificate
-        shell: bash
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
-        run: |
-          set +x
-          set -euo pipefail
-          umask 077
-          : "${ANDROID_KEYSTORE_BASE64:?Missing Android keystore}"
-          : "${ANDROID_STORE_PASSWORD:?Missing Android signing password}"
-          : "${ANDROID_CERT_SHA256:?Missing Android certificate pin}"
-          # Keep unverified output private and on the same filesystem as the artifact.
-          keydir=$(mktemp -d .signing.XXXXXXXX)
-          candidate="$keydir/candidate.apk"
-          trap 'rm -f "$candidate" "$candidate.idsig" "$keydir/release.p12"; rmdir "$keydir"' EXIT
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keydir/release.p12"
-          unset ANDROID_KEYSTORE_BASE64
-          signer="$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar"
-          java -jar "$signer" sign --ks "$keydir/release.p12" --ks-type PKCS12 \
-            --ks-key-alias fairway --ks-pass env:ANDROID_STORE_PASSWORD \
-            --key-pass env:ANDROID_STORE_PASSWORD --out "$candidate" fairway-test-unsigned.apk
-          unset ANDROID_STORE_PASSWORD
-          certs=$(java -jar "$signer" verify --print-certs "$candidate")
-          actual=$(printf '%s\n' "$certs" | tr -d '\r' | awk '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print $NF}')
-          expected=$(printf '%s' "$ANDROID_CERT_SHA256" | tr -d '[:space:]:')
-          if [[ ! "$actual" =~ ^[0-9a-fA-F]{64}$ || "${actual,,}" != "${expected,,}" ]]; then
-            echo "::error::Unexpected Android signing certificate"
-            exit 1
-          fi
-          mv "$candidate" app-release.apk
-          echo "Verified certificate SHA-256: $actual" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: Fairway-Android
-          path: app-release.apk
-          if-no-files-found: error
