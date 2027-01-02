@@ -81,9 +81,13 @@
         </div>
         <div class="stamp"><span id="sceneName"></span><small id="format"></small></div>
         <div id="loading" role="status" data-text="loading"></div>
+        <div id="sim" data-text="sim"></div>
         <div id="frame"></div>
         <div id="observation"></div>
-        <p id="videoError" role="alert" hidden data-text="videoError"></p>
+        <div id="videoError" hidden>
+          <p role="alert" data-text="videoError"></p>
+          <button id="retry" data-text="retry"></button>
+        </div>
       </div>
       <div class="controls">
         <div class="timeline">
@@ -125,6 +129,7 @@
           <div><dt data-text="delta"></dt><dd id="delta"></dd></div>
           <div><dt data-text="p95"></dt><dd id="p95"></dd></div>
         </dl>
+        <button id="peak" hidden></button>
         <button id="locate"></button>
       </section>
       <section class="reference">
@@ -185,6 +190,7 @@
     <p data-text="guidePath"></p>
     <h3 data-text="guideScore"></h3>
     <p data-text="guidePass"></p>
+    <p data-text="guidePeak"></p>
     <p data-text="guideErrors"></p>
     <p data-text="guideNote"></p>
   </dialog>

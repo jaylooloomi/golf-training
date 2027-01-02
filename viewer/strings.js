@@ -50,6 +50,15 @@ const strings = {
   errors: ['漏追與偏離', 'Errors', '追跡ミス', '오류'],
   video: ['沙盒模擬擊球影片', 'Simulated shot video', 'ショットのシミュレーション動画', '샷 시뮬레이션 영상'],
   loading: ['載入影片中…', 'Loading video…', '動画を読み込み中…', '영상 불러오는 중…'],
+  sim: ['模擬回放', 'Simulation', 'シミュレーション', '시뮬레이션'],
+  guidePeak: [
+    '最大偏差會跳到擊球後 0.5 秒內球心誤差最大的一格，只比較球可見且有預測的位置。漏追另計。',
+    'Peak error jumps to the largest center error in the first 0.5 s after impact. Only visible balls with a prediction count. Misses are separate.',
+    '最大誤差で打球後0.5秒以内に球心のずれが最大のコマへ移動します。見える球に予測がある場合のみ対象とし、見逃しは別に集計します。',
+    '최대 오차는 타격 후 0.5초 이내에 중심 오차가 가장 큰 프레임으로 이동합니다. 공이 보이고 예측값이 있는 경우만 비교하며 놓친 공은 따로 집계합니다.'
+  ],
+  retry: ['重新載入', 'Retry', '再読み込み', '다시 시도'],
+  peak: ['最大偏差', 'Peak error', '最大誤差', '최대 오차'],
   videoError: [
     '無法載入這段影片。請確認 MP4 與資料檔放在同一資料夾，並使用支援此格式的瀏覽器。',
     'Cannot load this clip. Keep the MP4 beside the data file and use a browser that supports this video format.',

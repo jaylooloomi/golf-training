@@ -152,6 +152,55 @@ def check_page(browser, url, sizes):
     page.close()
 
 
+def check_recovery(browser, origin):
+    for width, height in [(320, 640), (390, 844), (768, 1024), (1280, 830)]:
+        page = browser.new_page(viewport=dict(width=width, height=height))
+        page.set_default_timeout(8000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(origin)
+        page.route("**/left.mp4", lambda route: route.abort(), times=1)
+        page.locator(".scene").nth(1).click()
+        page.wait_for_selector("#retry")
+        assert not page.locator("#overlay").is_visible()
+        baseline = None
+        for lang in LANGS:
+            switch(page, lang)
+            bounds = page.locator("#retry").bounding_box()
+            baseline = baseline or bounds
+            assert baseline == bounds, (width, lang, baseline, bounds)
+        page.locator("#retry").click()
+        page.wait_for_function("video.readyState >= 2 && !video.seeking")
+        assert page.locator("#overlay").is_visible()
+        assert page.evaluate("data.scene === 'left' && video.paused")
+        for index in (1, 0, 2, 3, 4, 5):
+            if index != 1:
+                page.locator(".scene").nth(index).click()
+                page.wait_for_function("video.readyState >= 2 && !video.seeking")
+            if index == 5:
+                assert not page.locator("#peak").is_visible()
+                continue
+            page.locator("#peak").click()
+            page.wait_for_function("!video.seeking")
+            assert page.evaluate("""() => {
+              const distances = frames.map(f => f.distance ?? -1);
+              return current === distances.indexOf(Math.max(...distances))
+                && Math.abs(video.currentTime - frames[current].t) < 1/data.fps
+                && video.paused && $('showTruth').checked && $('showPath').checked;
+            }""")
+        # Hold the response until after the user presses play.
+        held = []
+        page.route("**/right.mp4", lambda route: held.append(route))
+        with page.expect_request("**/right.mp4"):
+            page.locator(".scene").nth(2).click()
+        page.locator("#play").click()
+        held.pop().continue_()
+        page.wait_for_function("!video.paused && video.currentTime > .02")
+        assert not errors, errors
+        page.close()
+        print(f"PASS · {width} recovery, six scenes and delayed play")
+
+
 def main():
     with tempfile.TemporaryDirectory() as directory, sync_playwright() as playwright:
         bundle = Path(directory) / "single.html"
@@ -163,6 +212,7 @@ def main():
             origin = f"http://127.0.0.1:{server.server_port}"
             browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
             try:
+                check_recovery(browser, origin)
                 check_page(browser, origin + "/", SIZES)
                 check_page(browser, origin + "/single.html", SIZES[:2] + [(1280, 720)])
             finally:
