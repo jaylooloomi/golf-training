@@ -11,7 +11,7 @@ if [ ! -f android/app/build.gradle.kts ]; then
 }' >> android/app/build.gradle.kts
 fi
 # Flutter's default release block signs with a per-machine debug certificate.
-# Only the isolated signing job is allowed to produce a signed release.
+# Keep release test artifacts unsigned.
 gradle=android/app/build.gradle.kts
 sed -i '/^[[:space:]]*signingConfig = signingConfigs.getByName("debug")[[:space:]]*$/d' "$gradle"
 if grep -Eq '^[[:space:]]*signingConfig[[:space:]]*=' "$gradle"; then
